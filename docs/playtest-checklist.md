@@ -49,7 +49,7 @@ day. Use `/time add`, not `/time set`: `set` moves the clock backwards. Check th
 - [ ] Press Q or throw it out of the inventory: it **comes back**. Die (`/kill`): it's
       **back after respawn**.
 
-## 5. Day 3: Mordröm (`/time add 24000` → "Day 3.", then `/time add 12000` to reach sunset)
+## 5. Day 3: Mordröm (`/time add 24000` → "Day 3.", then `/time add 13000` to reach sunset)
 - [ ] At sunset he spawns 30–50 blocks away. The **"MORDROM" boss bar** appears.
 - [ ] Countdown **"He is here. RUN! [10…1]"** → **"..."** → 4 s camera pull onto his face.
       Hitting him during this does nothing.
