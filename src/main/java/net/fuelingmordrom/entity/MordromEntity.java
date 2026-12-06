@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -125,7 +126,8 @@ public class MordromEntity extends Monster implements GeoEntity {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (inIntro()) return false; // can't be cheesed during the countdown and cutscene
+        // Can't be cheesed during the countdown and cutscene (/kill and the void still work).
+        if (inIntro() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         return super.hurtServer(level, source, amount);
     }
 
