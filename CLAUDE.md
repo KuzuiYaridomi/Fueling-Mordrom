@@ -12,6 +12,7 @@ Details live in `docs/`.
 |---|---|
 | [docs/story.md](docs/story.md) | **The canon story**, act by act: lore notes merged with what the code does, plus open questions |
 | [docs/known-issues.md](docs/known-issues.md) | Bugs and story gaps waiting to be fixed |
+| [docs/playtest-checklist.md](docs/playtest-checklist.md) | Step-by-step playthrough to test every story beat, with time-skip commands |
 | [docs/sources/](docs/sources/) | Raw lore from the author's old chats: `lore-chatgpt-0-first-chat.txt` (oldest, the original design) and `lore-chatgpt-1.txt` (later). Read-only: never edit, merge into story.md |
 
 ## 📖 The story in brief

@@ -164,7 +164,7 @@ Each day brings the world closer to the confrontation: **watched → hunted → 
   entity has entered the world, and it's now a **survival chase**, not a normal fight.
 - 📜 **The day doesn't move on until the encounter is resolved** (notes 1: "held on Day 3
   until Mordröm is defeated"). ✅ Code: once he arrives, **the night stops at midnight**
-  until he's dead (❓ the "freeze at midnight" detail is a code choice).
+  until he's dead (📜 confirmed by the author, Dec 2026).
 - 📜 **The message sequence** (notes 0):
   1. **"He is here. RUN!"**, counting down ✅ (code: 10 s, *"He is here. RUN! [10]…[1]"*)
   2. then a brief **"..."** ✅
@@ -262,8 +262,8 @@ Each day brings the world closer to the confrontation: **watched → hunted → 
 4. **How do days advance** once you can't sleep? (The code now uses "each dawn". Keep it?)
 5. Book text: keep the code version, the old "You are not alone here...", or both?
 6. The code-default choices made during bug fixing (all marked ❓ above): days advance at
-   dawn, Day 3's night freezes at midnight, death by Mordröm restarts at Day 1, the "Day N."
-   chat line. Keep them?
+   dawn, death by Mordröm restarts at Day 1, the "Day N." chat line. Keep them? (Day 3's
+   sunset spawn + midnight freeze is confirmed.)
 
 **Lore still unknown** (the sources' own open lists, plus code leftovers)
 7. **Scribble:** look, purpose, origin.

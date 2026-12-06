@@ -11,8 +11,8 @@ Severity: 🔴 breaks the story · 🟠 wrong behaviour · 🟡 cleanup · 🧭 
   headless server boots, and the client reaches the title screen. The Free Will house finder
   could not be tested there (the test server uses a flat world with no Flower Forest), so check
   it in a normal world.
-- 🟡 **No debug shortcut for testing Days 2–4.** Each story day is a full 20-minute day.
-  Suggestion: a `/fuelingmordrom day <n>` command for testing.
+- 🟡 **No debug command for days**, but `/time add 24000` skips a story day (see
+  [playtest-checklist.md](playtest-checklist.md)).
 
 ## Story decisions (🧭)
 - 🧭 **Chase time window.** The lore mentions a limited time for the Mordröm chase. The code
@@ -21,8 +21,9 @@ Severity: 🔴 breaks the story · 🟠 wrong behaviour · 🟡 cleanup · 🧭 
   the ending yet.
 - 🧭 **Ban system is unused.** `PlayerProgress.setBanned` exists (kick on join, "You failed"),
   but nothing calls it. Maybe meant for the bad ending.
-- 🧭 The code-default choices from the bug-fixing pass (days advance at dawn, Day 3 night
-  frozen at midnight, death by Mordröm → Day 1, "Day N." chat line) are listed in story.md.
+- 🧭 The code-default choices from the bug-fixing pass (days advance at dawn, death by
+  Mordröm → Day 1, "Day N." chat line) are listed in story.md. (Day 3's sunset spawn +
+  midnight freeze is confirmed by the author.)
 
 ## Gameplay
 - 🟠 **Multiplayer time is shared.** Sleeping skips the night for everyone, the Day 3 freeze
