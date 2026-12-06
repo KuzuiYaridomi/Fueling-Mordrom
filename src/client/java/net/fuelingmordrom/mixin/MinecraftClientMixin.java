@@ -1,6 +1,5 @@
 package net.fuelingmordrom.mixin;
 
-import net.minecraft.client.MinecraftClient;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -9,8 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fuelingmordrom.effects.EffectsManager;
-
-
+import net.minecraft.client.Minecraft;
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.awt.Desktop;
@@ -19,7 +17,7 @@ import java.nio.file.Path;
 import java.nio.file.Files;
 
 @Environment(EnvType.CLIENT)
-@Mixin(MinecraftClient.class)
+@Mixin(Minecraft.class)
 public class MinecraftClientMixin {
 
     @Inject(method = "tick", at = @At("HEAD"))

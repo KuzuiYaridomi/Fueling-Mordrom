@@ -32,7 +32,7 @@ public class FuelingMordromClient implements ClientModInitializer {
         System.out.println("Fueling Mordröm client initialized.");
     
     ClientTickEvents.END_CLIENT_TICK.register(client -> {
-    if (client.player != null && client.player.isDead()) {
+    if (client.player != null && client.player.isDeadOrDying()) {
         net.fuelingmordrom.effects.EffectsManager.stopJumpscare();
     }
 });

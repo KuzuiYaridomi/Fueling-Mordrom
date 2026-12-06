@@ -1,20 +1,19 @@
 package net.fuelingmordrom.progression;
 
 import net.fuelingmordrom.progression.PlayerProgress; // ✅ Use your real class
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.PersistentState;
-
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.saveddata.SavedData;
 import java.util.*;
 
-public class ProgressionState extends PersistentState {
+public class ProgressionState extends SavedData {
     private final Map<UUID, PlayerProgress> playerProgress = new HashMap<>();
 
      
-    public static ProgressionState get(ServerWorld world) {
-        return world.getPersistentStateManager().getOrCreate(
+    public static ProgressionState get(ServerLevel world) {
+        return world.getDataStorage().computeIfAbsent(
     nbt -> new ProgressionState(nbt),
     ProgressionState::new,
     "fuelingmordrom_progression"
@@ -28,15 +27,15 @@ public class ProgressionState extends PersistentState {
 
     public void set(UUID uuid, PlayerProgress progress) {
         playerProgress.put(uuid, progress);
-        markDirty();
+        setDirty();
     }
 
     @Override
-    public NbtCompound writeNbt(NbtCompound nbt) {
-        NbtList playerList = new NbtList();
+    public CompoundTag save(CompoundTag nbt) {
+        ListTag playerList = new ListTag();
         for (Map.Entry<UUID, PlayerProgress> entry : playerProgress.entrySet()) {
-            NbtCompound tag = new NbtCompound();
-            tag.putUuid("UUID", entry.getKey());
+            CompoundTag tag = new CompoundTag();
+            tag.putUUID("UUID", entry.getKey());
             tag.put("Progress", entry.getValue().toNbt());
             playerList.add(tag);
         }
@@ -46,11 +45,11 @@ public class ProgressionState extends PersistentState {
 
     public ProgressionState() {}
 
-    public ProgressionState(NbtCompound nbt) {
-        NbtList list = nbt.getList("PlayerProgress", NbtElement.COMPOUND_TYPE);
+    public ProgressionState(CompoundTag nbt) {
+        ListTag list = nbt.getList("PlayerProgress", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
-            NbtCompound tag = list.getCompound(i);
-            UUID uuid = tag.getUuid("UUID");
+            CompoundTag tag = list.getCompound(i);
+            UUID uuid = tag.getUUID("UUID");
             PlayerProgress progress = new PlayerProgress();
             progress.fromNbt(tag.getCompound("Progress"));
             playerProgress.put(uuid, progress);

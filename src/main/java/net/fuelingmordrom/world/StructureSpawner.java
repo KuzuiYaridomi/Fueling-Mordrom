@@ -5,29 +5,26 @@ package net.fuelingmordrom.world;
 import net.fuelingmordrom.item.ModItems;
 import net.fuelingmordrom.progression.PlayerProgress;
 import net.fuelingmordrom.progression.ProgressionManager;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.ChestBlock;
-import net.minecraft.block.HorizontalFacingBlock;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.ChestBlockEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.structure.StructurePlacementData;
-import net.minecraft.structure.StructureTemplate;
-import net.minecraft.structure.StructureTemplateManager;
-import net.minecraft.text.Text;
-import net.minecraft.util.BlockMirror;
-import net.minecraft.util.BlockRotation;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3i;
-import net.minecraft.util.math.random.Random;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import java.util.concurrent.TimeUnit;
 
 public class StructureSpawner {
@@ -36,21 +33,21 @@ public class StructureSpawner {
     public static BlockPos freeWillChestPos = null;
     public static BlockPos lastStructurePos = null; // <- For compass access
 
-    private static final Identifier STRUCTURE_ID = new Identifier("fuelingmordrom", "freewillhouse");
+    private static final ResourceLocation STRUCTURE_ID = new ResourceLocation("fuelingmordrom", "freewillhouse");
 
     public static void trySpawnStructure(MinecraftServer server) {
         if (spawned) return;
 
-        ServerWorld world = server.getOverworld();
+        ServerLevel world = server.overworld();
         BlockPos structurePos = findFlowerForest(world);
         if (structurePos == null) return;
 
-        StructureTemplateManager templateManager = world.getStructureTemplateManager();
+        StructureTemplateManager templateManager = world.getStructureManager();
         System.out.println("Available templates:");
-       for (Identifier id : templateManager.streamTemplates().toList()) {
+       for (ResourceLocation id : templateManager.listTemplates().toList()) {
        System.out.println(" - " + id);
          }
-         StructureTemplate template = templateManager.getTemplate(STRUCTURE_ID).orElse(null);
+         StructureTemplate template = templateManager.get(STRUCTURE_ID).orElse(null);
          BlockPos chestOffsetInStructure = new BlockPos(4, 1, 4); // Adjust to your .nbt
 
  if (template == null) {
@@ -58,13 +55,13 @@ public class StructureSpawner {
     return;
  }
 
-       StructurePlacementData placementData = new StructurePlacementData()
+       StructurePlaceSettings placementData = new StructurePlaceSettings()
     .setIgnoreEntities(false)
-    .setMirror(BlockMirror.NONE)
-    .setRotation(BlockRotation.NONE)
-    .setPlaceFluids(false);
+    .setMirror(Mirror.NONE)
+    .setRotation(Rotation.NONE)
+    .setKeepLiquids(false);
 
-    template.place(world, structurePos, structurePos, placementData, world.getRandom(), 2);
+    template.placeInWorld(world, structurePos, structurePos, placementData, world.getRandom(), 2);
  System.out.println("✅ Structure spawned at: " + structurePos);
  lastStructurePos = structurePos;
 
@@ -80,7 +77,7 @@ placeChestAndItem(world, structurePos, null); // Place chest and item
 
     // 🔹 NEW — Called once on server load
     public static void spawnStructureOnLoad(MinecraftServer server) {
-        ServerWorld world = server.getOverworld();
+        ServerLevel world = server.overworld();
         BlockPos structurePos = findFlowerForest(world);
         if (structurePos != null) {
             trySpawnStructure(server);
@@ -90,20 +87,20 @@ placeChestAndItem(world, structurePos, null); // Place chest and item
     // 🔹 NEW — Used in mod init to create consistent Free Will item
     public static ItemStack createFreeWillStack() {
     ItemStack item = new ItemStack(ModItems.FREE_WILL); // ✅ Use your real custom item
-    NbtCompound tag = item.getOrCreateNbt();
+    CompoundTag tag = item.getOrCreateTag();
     tag.putBoolean("Unthrowable", true);
     tag.putBoolean("DeathProof", true);
     return item;
 }
 
 
-    private static BlockPos findFlowerForest(ServerWorld world) {
+    private static BlockPos findFlowerForest(ServerLevel world) {
     int radius = 1024; // Search radius
     for (int x = -radius; x <= radius; x += 16) {
         for (int z = -radius; z <= radius; z += 16) {
             BlockPos flat = new BlockPos(x, 64, z); // arbitrary Y to query biome
-            if (world.getBiome(flat).getKey().isPresent()) {
-                Identifier id = world.getBiome(flat).getKey().get().getValue();
+            if (world.getBiome(flat).unwrapKey().isPresent()) {
+                ResourceLocation id = world.getBiome(flat).unwrapKey().get().location();
                 if (id.getPath().equals("flower_forest")) {
                     // Force Y to 91 for spawning
                     return new BlockPos(x, 91, z);
@@ -115,12 +112,12 @@ placeChestAndItem(world, structurePos, null); // Place chest and item
  }
 
 
-    private static void placeChestAndItem(ServerWorld world, BlockPos structurePos, Vec3i size) {
+    private static void placeChestAndItem(ServerLevel world, BlockPos structurePos, Vec3i size) {
     BlockPos chestOffsetInStructure = new BlockPos(4, 1, 4); // Adjust this to match your desired chest position
-    BlockPos chestPos = structurePos.add(chestOffsetInStructure);
+    BlockPos chestPos = structurePos.offset(chestOffsetInStructure);
 
     // Place the chest block manually
-    world.setBlockState(chestPos, Blocks.CHEST.getDefaultState().with(HorizontalFacingBlock.FACING, Direction.NORTH));
+    world.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
     System.out.println("✅ Chest manually placed at: " + chestPos);
 
     // Delay Free Will item insertion by 2 seconds (40 ticks)
@@ -129,16 +126,16 @@ placeChestAndItem(world, structurePos, null); // Place chest and item
     if (be instanceof ChestBlockEntity chest) {
         System.out.println("✅ ChestBlockEntity found at: " + chestPos);
 
-        int playerCount = world.getServer().getPlayerManager().getPlayerList().size();
+        int playerCount = world.getServer().getPlayerList().getPlayers().size();
         ItemStack freeWill = createFreeWillStack();
 
-        for (int slot = 0; slot < Math.min(playerCount, chest.size()); slot++) {
-            chest.setStack(slot, freeWill.copy());
+        for (int slot = 0; slot < Math.min(playerCount, chest.getContainerSize()); slot++) {
+            chest.setItem(slot, freeWill.copy());
             System.out.println("🟩 Injected Free Will item into slot " + slot);
         }
 
-        chest.markDirty();
-        world.updateListeners(chestPos, world.getBlockState(chestPos), world.getBlockState(chestPos), 3);
+        chest.setChanged();
+        world.sendBlockUpdated(chestPos, world.getBlockState(chestPos), world.getBlockState(chestPos), 3);
         freeWillChestPos = chestPos;
         StructureSpawner.lastStructurePos = chestPos;
 
@@ -148,21 +145,21 @@ placeChestAndItem(world, structurePos, null); // Place chest and item
     }
 }
     
- public static void checkFreeWillItem(ServerPlayerEntity player) {
+ public static void checkFreeWillItem(ServerPlayer player) {
     if (player == null) return;
 
     PlayerProgress progress = ProgressionManager.get(player);
     if (progress.hasFoundFreeWill) return; // Already granted
 
-    for (ItemStack stack : player.getInventory().main) {
-        if (stack != null && stack.isOf(ModItems.FREE_WILL)) {
-            player.getServer().getCommandManager().executeWithPrefix(
-                player.getCommandSource(),
+    for (ItemStack stack : player.getInventory().items) {
+        if (stack != null && stack.is(ModItems.FREE_WILL)) {
+            player.getServer().getCommands().performPrefixedCommand(
+                player.createCommandSourceStack(),
                 "advancement grant @s only fuelingmordrom:freedom_to_exist"
             );
 
-            player.sendMessage(Text.literal("You might be ").append(
-                Text.literal("spared").formatted(Formatting.RED)).append("... hopefully."),
+            player.displayClientMessage(Component.literal("You might be ").append(
+                Component.literal("spared").withStyle(ChatFormatting.RED)).append("... hopefully."),
                 false);
 
             ProgressionManager.markFreeWillObtained(player);

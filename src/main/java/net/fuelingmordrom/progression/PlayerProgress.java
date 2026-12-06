@@ -1,6 +1,6 @@
 package net.fuelingmordrom.progression;
 
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
 
 public class PlayerProgress {
 
@@ -17,8 +17,8 @@ public class PlayerProgress {
         public boolean hasFoundFreeWill = false;
         public int dreamCount = 0;
 
-    public NbtCompound toNbt() {
-    NbtCompound nbt = new NbtCompound();
+    public CompoundTag toNbt() {
+    CompoundTag nbt = new CompoundTag();
     nbt.putInt("ProgressionDay", progressionDay);
     nbt.putBoolean("HasSeenWhisper", hasSeenWhisperOnce);
     nbt.putBoolean("HasSeenSolution", hasSeenSolutionOnce);
@@ -34,7 +34,7 @@ public class PlayerProgress {
     return nbt;
 }
 
-public void fromNbt(NbtCompound nbt) {
+public void fromNbt(CompoundTag nbt) {
     progressionDay = nbt.getInt("ProgressionDay");
     hasSeenWhisperOnce = nbt.getBoolean("HasSeenWhisper");
     hasSeenSolutionOnce = nbt.getBoolean("HasSeenSolution");

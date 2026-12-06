@@ -1,9 +1,9 @@
 // ModTrackedData.java
 package net.fuelingmordrom.util;
 
-import net.minecraft.entity.data.TrackedData;
+import net.minecraft.network.syncher.EntityDataAccessor;
 
 public class ModTrackedData {
-    public static TrackedData<Boolean> SHOULD_SPAWN_FAKE_PLAYER;
+    public static EntityDataAccessor<Boolean> SHOULD_SPAWN_FAKE_PLAYER;
 }
 

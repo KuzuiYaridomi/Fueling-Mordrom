@@ -3,45 +3,45 @@ package net.fuelingmordrom.mixin;
 import net.fuelingmordrom.entity.FakeMrKuzuEntity;
 import net.fuelingmordrom.entity.ModEntities;
 import net.fuelingmordrom.event.SleepEventHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 
-@Mixin(ServerWorld.class)
+@Mixin(ServerLevel.class)
 public class FakePlayerMixin {
-    private static ServerPlayerEntity fakePlayer = null;
+    private static ServerPlayer fakePlayer = null;
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void spawnOrControlFakePlayer(CallbackInfo ci) {
-        ServerWorld world = (ServerWorld)(Object)this;
+        ServerLevel world = (ServerLevel)(Object)this;
     
-        if (!SleepEventHandler.spawnFakePlayer.isEmpty() && fakePlayer == null && !world.isClient) {
-            ServerPlayerEntity target = world.getPlayers().stream().findFirst().orElse(null);
+        if (!SleepEventHandler.spawnFakePlayer.isEmpty() && fakePlayer == null && !world.isClientSide) {
+            ServerPlayer target = world.players().stream().findFirst().orElse(null);
             if (target != null) {
 FakeMrKuzuEntity kuzu = ModEntities.FAKE_MR_KUZU.create(world);
-if (fakePlayer != null && fakePlayer.networkHandler != null) {
-Vec3d pos = target.getPos().add(1, 0, 1);
-kuzu.refreshPositionAndAngles(pos.getX(), pos.getY(), pos.getZ(), 0, 0);
-world.spawnEntity(kuzu);
+if (fakePlayer != null && fakePlayer.connection != null) {
+Vec3 pos = target.position().add(1, 0, 1);
+kuzu.moveTo(pos.x(), pos.y(), pos.z(), 0, 0);
+world.addFreshEntity(kuzu);
 
-                fakePlayer.refreshPositionAndAngles(pos.getX(), pos.getY(), pos.getZ(), 0, 0);
-                world.spawnEntity(fakePlayer);
-                SleepEventHandler.spawnFakePlayer.remove(target.getUuid());
+                fakePlayer.moveTo(pos.x(), pos.y(), pos.z(), 0, 0);
+                world.addFreshEntity(fakePlayer);
+                SleepEventHandler.spawnFakePlayer.remove(target.getUUID());
             }
         }
         
         if (fakePlayer != null) {
-            PlayerEntity nearest = world.getClosestPlayer(fakePlayer.getX(), fakePlayer.getY(), fakePlayer.getZ(), 100, false);
+            Player nearest = world.getNearestPlayer(fakePlayer.getX(), fakePlayer.getY(), fakePlayer.getZ(), 100, false);
             if (nearest != null) {
-                Vec3d to = nearest.getPos().subtract(fakePlayer.getPos()).normalize().multiply(0.3);
-                fakePlayer.setVelocity(to);
-                fakePlayer.velocityModified = true;
+                Vec3 to = nearest.position().subtract(fakePlayer.position()).normalize().scale(0.3);
+                fakePlayer.setDeltaMovement(to);
+                fakePlayer.hurtMarked = true;
             }
         }
     }

@@ -7,33 +7,33 @@ import net.fuelingmordrom.effects.EffectsManager;
 import net.fuelingmordrom.progression.ProgressionManager;
 import net.fuelingmordrom.world.ModBiomes;
 import net.fuelingmordrom.progression.PlayerProgress;
-import net.minecraft.block.BedBlock;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.LecternBlock;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.LecternBlockEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtString;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.Heightmap;
-import net.minecraft.world.World;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 
@@ -52,68 +52,68 @@ public class SleepEventHandler {
     private static final Map<UUID, String> lastBiomeEnteredMap = new HashMap<>();
 
 
-    public static PlayerProgress get(ServerPlayerEntity player) {
-    return playerProgressMap.computeIfAbsent(player.getUuid(), uuid -> new PlayerProgress());
+    public static PlayerProgress get(ServerPlayer player) {
+    return playerProgressMap.computeIfAbsent(player.getUUID(), uuid -> new PlayerProgress());
 }
 
-public static void set(ServerPlayerEntity player, PlayerProgress data) {
-    playerProgressMap.put(player.getUuid(), data);
+public static void set(ServerPlayer player, PlayerProgress data) {
+    playerProgressMap.put(player.getUUID(), data);
 }
     
     public static void register() {
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
-            if (world.isClient || !(player instanceof ServerPlayerEntity serverPlayer)) return ActionResult.PASS;
-            if (hand != Hand.MAIN_HAND) return ActionResult.PASS;
+            if (world.isClientSide || !(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;
+            if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
 
             if (world.getBlockState(hitResult.getBlockPos()).getBlock() instanceof BedBlock) {
-    if (!world.isNight()) return ActionResult.PASS;
+    if (!world.isNight()) return InteractionResult.PASS;
 
     PlayerProgress data = ProgressionManager.get(serverPlayer);
     if (!data.canSleep()) {
-        player.sendMessage(Text.literal("You're too afraid to sleep again...").formatted(Formatting.DARK_RED), false);
-        return ActionResult.FAIL; // 💥 Prevent sleep from going through
+        player.displayClientMessage(Component.literal("You're too afraid to sleep again...").withStyle(ChatFormatting.DARK_RED), false);
+        return InteractionResult.FAIL; // 💥 Prevent sleep from going through
     }
 
     world.getServer().execute(() -> {
         String biomeType = lastChosenBiomeMap.computeIfAbsent(world.getServer(), s -> getNextBiome(serverPlayer));
-        advanceTime((ServerWorld) world);
+        advanceTime((ServerLevel) world);
         teleportToDimension(serverPlayer, biomeType);
     });
 
-    return ActionResult.SUCCESS; // ✅ You handled it
+    return InteractionResult.SUCCESS; // ✅ You handled it
 }
 
-            return ActionResult.PASS;
+            return InteractionResult.PASS;
         });
 
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-    for (ServerWorld world : server.getWorlds()) {
+    for (ServerLevel world : server.getAllLevels()) {
         checkWakeTimes(world);
 
         // Speed up time ONLY if no player has seen Mordrom
-        boolean shouldSpeedUp = server.getPlayerManager().getPlayerList().stream()
+        boolean shouldSpeedUp = server.getPlayerList().getPlayers().stream()
             .map(ProgressionManager::get)
             .noneMatch(progress -> progress.hasSeenMordrom);
 
-        if (world.getRegistryKey() == World.OVERWORLD && shouldSpeedUp) {
-    long tickCount = world.getTime();
-    world.setTimeOfDay(world.getTimeOfDay() + (tickCount % 4 == 0 ? 2 : 1));
+        if (world.dimension() == Level.OVERWORLD && shouldSpeedUp) {
+    long tickCount = world.getGameTime();
+    world.setDayTime(world.getDayTime() + (tickCount % 4 == 0 ? 2 : 1));
  // speed by 3 ticks
 }
 
         fakePlayerSpawnDelays.entrySet().removeIf(entry -> {
             UUID uuid = entry.getKey();
             long scheduledTime = entry.getValue();
-            if (world.getTime() >= scheduledTime) {
-                ServerPlayerEntity player = server.getPlayerManager().getPlayer(uuid);
-                if (player != null && player.networkHandler != null && player.isAlive()) {
+            if (world.getGameTime() >= scheduledTime) {
+                ServerPlayer player = server.getPlayerList().getPlayer(uuid);
+                if (player != null && player.connection != null && player.isAlive()) {
                 if (player != null && !player.isSpectator()) {
-    BlockPos pos = player.getBlockPos().add(2, 0, 2); // Slight offset to prevent overlap
+    BlockPos pos = player.blockPosition().offset(2, 0, 2); // Slight offset to prevent overlap
     String cmd = String.format("summon fuelingmordrom:fake_mr_kuzu %d %d %d", pos.getX(), pos.getY(), pos.getZ());
-    server.getCommandManager().executeWithPrefix(player.getCommandSource().withLevel(4), cmd);
+    server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4), cmd);
 
-    server.getPlayerManager().broadcast(Text.literal("§eKuzu joined the game"), false); // Yellow join message
+    server.getPlayerList().broadcastSystemMessage(Component.literal("§eKuzu joined the game"), false); // Yellow join message
 }
 
             }
@@ -126,14 +126,14 @@ public static void set(ServerPlayerEntity player, PlayerProgress data) {
 
     }
 
-    private static void advanceTime(ServerWorld world) {
-    long currentTime = world.getTimeOfDay();
+    private static void advanceTime(ServerLevel world) {
+    long currentTime = world.getDayTime();
     long day = currentTime / 24000;
-    world.setTimeOfDay((day + 1) * 24000);
+    world.setDayTime((day + 1) * 24000);
 
 
     // ✅ Update progressionDay for each player
-    for (ServerPlayerEntity player : world.getPlayers()) {
+    for (ServerPlayer player : world.players()) {
         PlayerProgress data = ProgressionManager.get(player);
  if (data.hasSeenMordrom && data.progressionDay >= 1) {
     data.progressionDay++;
@@ -143,33 +143,33 @@ public static void set(ServerPlayerEntity player, PlayerProgress data) {
  }
 
 
-    private static void teleportToDimension(ServerPlayerEntity player, String biomeType) {
-        RegistryKey<net.minecraft.world.World> targetDimKey = RegistryKey.of(RegistryKeys.WORLD, new Identifier("fuelingmordrom:" + biomeType));
-        ServerWorld targetWorld = player.getServer().getWorld(targetDimKey);
+    private static void teleportToDimension(ServerPlayer player, String biomeType) {
+        ResourceKey<net.minecraft.world.level.Level> targetDimKey = ResourceKey.create(Registries.DIMENSION, new ResourceLocation("fuelingmordrom:" + biomeType));
+        ServerLevel targetWorld = player.getServer().getLevel(targetDimKey);
         if (targetWorld == null) return;
 
-        UUID uuid = player.getUuid();
+        UUID uuid = player.getUUID();
         lastBiomeEnteredMap.put(uuid, biomeType);  // 🔁 Track last biome entered
         BlockPos targetPos;
 
         if (!biomeType.equals("dream")) {
     player.getServer().execute(() -> {
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 999999, 1, false, false, false));
+        player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 999999, 1, false, false, false));
     });
 }
 
 
         if (biomeType.equals("dream")) {
-            targetPos = targetWorld.getTopPosition(Heightmap.Type.WORLD_SURFACE, player.getBlockPos());
+            targetPos = targetWorld.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, player.blockPosition());
             if (targetPos.getY() <= 10) targetPos = new BlockPos(targetPos.getX(), 100, targetPos.getZ());
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, Integer.MAX_VALUE, 100, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, Integer.MAX_VALUE, 100, false, false, true));
         } else {
             targetPos = new BlockPos(player.getBlockX(), -62, player.getBlockZ());
         }
 
-        player.teleport(targetWorld, targetPos.getX(), targetPos.getY(), targetPos.getZ(), 0, 0);
+        player.teleportTo(targetWorld, targetPos.getX(), targetPos.getY(), targetPos.getZ(), 0, 0);
 
-        long now = targetWorld.getTime();
+        long now = targetWorld.getGameTime();
         long timeToWake = switch (biomeType) {
             case "dream", "nightmare_whisper" -> now + 1800;
             case "nightmare_solution" -> now + 1600;
@@ -188,58 +188,58 @@ if (biomeType.equals("nightmare_solution")) {
         if (biomeType.equals("nightmare_mordrom")) {
             ProgressionManager.markMordromSeen(player);
             spawnFakePlayer.add(uuid);
-            fakePlayerSpawnDelays.put(uuid, targetWorld.getTime() + 2400);
+            fakePlayerSpawnDelays.put(uuid, targetWorld.getGameTime() + 2400);
         }
         if (biomeType.equals("dream")) ProgressionManager.incrementDreamCount(player);
 
         if (biomeType.equals("nightmare_solution")) {
-            Vec3d facing = player.getRotationVec(1.0f);
-            BlockPos lecternPos = player.getBlockPos().offset(player.getHorizontalFacing(), 10).withY(-63);
-            placeLecternWithBook(targetWorld, lecternPos, player.getYaw());
+            Vec3 facing = player.getViewVector(1.0f);
+            BlockPos lecternPos = player.blockPosition().relative(player.getDirection(), 10).atY(-63);
+            placeLecternWithBook(targetWorld, lecternPos, player.getYRot());
             lecternPositions.put(uuid, lecternPos);
         }
 
-        ServerWorld overworld = player.getServer().getOverworld();
-        if (overworld != null) overworld.setTimeOfDay(1000);
+        ServerLevel overworld = player.getServer().overworld();
+        if (overworld != null) overworld.setDayTime(1000);
     }
 
-    private static void placeLecternWithBook(ServerWorld world, BlockPos pos, float playerYaw) {
-    Direction facing = Direction.fromRotation(playerYaw);
-    world.setBlockState(pos, Blocks.LECTERN.getDefaultState().with(LecternBlock.FACING, facing));
+    private static void placeLecternWithBook(ServerLevel world, BlockPos pos, float playerYaw) {
+    Direction facing = Direction.fromYRot(playerYaw);
+    world.setBlockAndUpdate(pos, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, facing));
 
-    NbtList pages = new NbtList();
-    pages.add(NbtString.of("{\"text\":\"You must obtain the will from the house located in the flower forest.. or you will never be free.. if you fail. The moment you entered this dimension, I have granted you the compass. You must use the compass to locate that house if you want to stay in this world.\"}"));
+    ListTag pages = new ListTag();
+    pages.add(StringTag.valueOf("{\"text\":\"You must obtain the will from the house located in the flower forest.. or you will never be free.. if you fail. The moment you entered this dimension, I have granted you the compass. You must use the compass to locate that house if you want to stay in this world.\"}"));
 
-    NbtCompound tag = new NbtCompound();
+    CompoundTag tag = new CompoundTag();
     tag.putString("title", "Warning");
     tag.putString("author", "Well.");
     tag.put("pages", pages);
 
     ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
-    book.setNbt(tag);
+    book.setTag(tag);
 
     BlockEntity blockEntity = world.getBlockEntity(pos);
     if (blockEntity instanceof LecternBlockEntity lecternEntity) {
         lecternEntity.setBook(book);
-        world.setBlockState(pos, world.getBlockState(pos).with(LecternBlock.HAS_BOOK, true));
-        world.markDirty(pos);
+        world.setBlockAndUpdate(pos, world.getBlockState(pos).setValue(LecternBlock.HAS_BOOK, true));
+        world.blockEntityChanged(pos);
 
     }
 }
 
 
-    public static void checkWakeTimes(ServerWorld world) {
-        long now = world.getTime();
+    public static void checkWakeTimes(ServerLevel world) {
+        long now = world.getGameTime();
         List<UUID> toWake = new ArrayList<>();
 
         for (UUID uuid : wakeUpTime.keySet()) {
-            ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(uuid);
+            ServerPlayer player = world.getServer().getPlayerList().getPlayer(uuid);
             if (player == null) continue;
 
-         if (player.getWorld().getRegistryKey().getValue().getPath().equals("nightmare_mordrom")) {
+         if (player.level().dimension().location().getPath().equals("nightmare_mordrom")) {
             long enteredAt = wakeUpTime.get(uuid) - 600; // 30s = 600 ticks
             if (now >= enteredAt + 500 && !scribbleSpawned.contains(uuid)) {
-                Vec3d forward = player.getRotationVec(1.0F).normalize().multiply(1);
+                Vec3 forward = player.getViewVector(1.0F).normalize().scale(1);
                 BlockPos spawnPos = new BlockPos(
                     (int) Math.floor(player.getX() + forward.x),
                     (int) Math.floor(player.getY()),
@@ -248,8 +248,8 @@ if (biomeType.equals("nightmare_solution")) {
 
                 String summonCmd = String.format("summon fuelingmordrom:scribble %d %d %d", 
                     spawnPos.getX(), spawnPos.getY(), spawnPos.getZ());
-                player.getServer().getCommandManager()
-                    .executeWithPrefix(player.getCommandSource().withLevel(4), summonCmd);
+                player.getServer().getCommands()
+                    .performPrefixedCommand(player.createCommandSourceStack().withPermission(4), summonCmd);
 
                 scribbleSpawned.add(uuid);
                 lastBiomeEnteredMap.remove(uuid);
@@ -286,7 +286,7 @@ if (biomeType.equals("nightmare_solution")) {
          }
 
 
-        ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(uuid);
+        ServerPlayer player = world.getServer().getPlayerList().getPlayer(uuid);
       if (player != null) {
     PlayerProgress data = ProgressionManager.get(player);
     String lastBiome = lastBiomeEnteredMap.getOrDefault(uuid, "");
@@ -295,11 +295,11 @@ if (biomeType.equals("nightmare_solution")) {
         data.hasSeenMordrom = true;
         data.progressionDay = 1;
 
-        player.sendMessage(Text.literal("You wake up... and it's already Day 1."), false);
-        player.getServer().getCommandManager().executeWithPrefix(player.getCommandSource().withLevel(4), "time set 24000");
+        player.displayClientMessage(Component.literal("You wake up... and it's already Day 1."), false);
+        player.getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4), "time set 24000");
     } else {
         data.progressionDay++;
-        player.sendMessage(Text.literal("89 111 117 32 119 97 110 116 32 116 111 32 107 110 111 119 32 119 104 97 116 32 99 97 110 32 104 97 112 112 101 110 63"), false);
+        player.displayClientMessage(Component.literal("89 111 117 32 119 97 110 116 32 116 111 32 107 110 111 119 32 119 104 97 116 32 99 97 110 32 104 97 112 112 101 110 63"), false);
     }
 
     ProgressionManager.set(player, data);
@@ -309,20 +309,20 @@ if (biomeType.equals("nightmare_solution")) {
     }
  }
 
-    public static void onLecternOpened(ServerPlayerEntity player) {
-        overrideWakeTime.put(player.getUuid(), player.getWorld().getTime() + 200);
+    public static void onLecternOpened(ServerPlayer player) {
+        overrideWakeTime.put(player.getUUID(), player.level().getGameTime() + 200);
     }
 
-    private static void teleportBackToSpawn(ServerWorld world, ServerPlayerEntity player) {
-        BlockPos spawn = player.getSpawnPointPosition();
+    private static void teleportBackToSpawn(ServerLevel world, ServerPlayer player) {
+        BlockPos spawn = player.getRespawnPosition();
         if (spawn != null) {
-            player.teleport(world, spawn.getX(), spawn.getY(), spawn.getZ(), 0, 0);
-            player.clearStatusEffects();
+            player.teleportTo(world, spawn.getX(), spawn.getY(), spawn.getZ(), 0, 0);
+            player.removeAllEffects();
         }
     }
 
 
-   private static String getNextBiome(ServerPlayerEntity player) {
+   private static String getNextBiome(ServerPlayer player) {
     PlayerProgress data = ProgressionManager.get(player);
 
     if (!data.hasSeenDreamOnce) {

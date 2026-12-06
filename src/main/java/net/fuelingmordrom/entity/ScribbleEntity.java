@@ -1,33 +1,33 @@
 package net.fuelingmordrom.entity;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.PathAwareEntity;
-import net.minecraft.world.World;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.Level;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animatable.instance.SingletonAnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar;
 
-public class ScribbleEntity extends PathAwareEntity implements GeoEntity {
+public class ScribbleEntity extends PathfinderMob implements GeoEntity {
 
     private final AnimatableInstanceCache cache = new SingletonAnimatableInstanceCache(this);
 
-    public ScribbleEntity(EntityType<? extends PathAwareEntity> entityType, World world) {
+    public ScribbleEntity(EntityType<? extends PathfinderMob> entityType, Level world) {
         super(entityType, world);
-        this.experiencePoints = 0;
+        this.xpReward = 0;
     }
 
     @Override
-    protected void initGoals() {
+    protected void registerGoals() {
         // No AI goals — acts as a static or scripted entity
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
+    protected void defineSynchedData() {
+        super.defineSynchedData();
     }
 
     @Override
@@ -42,12 +42,12 @@ public class ScribbleEntity extends PathAwareEntity implements GeoEntity {
     }
 
     @Override
-    public boolean isCollidable() {
+    public boolean canBeCollidedWith() {
         return false;
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         return false;
     }
 
@@ -57,7 +57,7 @@ public class ScribbleEntity extends PathAwareEntity implements GeoEntity {
     }
 
     @Override
-    public boolean shouldRender(double distance) {
+    public boolean shouldRenderAtSqrDistance(double distance) {
         return true;
     }
 
@@ -71,10 +71,10 @@ public void registerControllers(ControllerRegistrar controllers) {
     // No animations, but required by GeckoLib to avoid crashes
 }
 
-    public static DefaultAttributeContainer.Builder createMobAttributes() {
-    return PathAwareEntity.createMobAttributes()
-        .add(EntityAttributes.GENERIC_MAX_HEALTH, 20.0)
-        .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0)
-        .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 40.0);
+    public static AttributeSupplier.Builder createMobAttributes() {
+    return PathfinderMob.createMobAttributes()
+        .add(Attributes.MAX_HEALTH, 20.0)
+        .add(Attributes.MOVEMENT_SPEED, 0)
+        .add(Attributes.FOLLOW_RANGE, 40.0);
 }
 }

@@ -2,23 +2,27 @@ package net.fuelingmordrom.entity;
 
 import net.fuelingmordrom.effects.EffectsManager;
 import net.fuelingmordrom.sound.ModSounds;
-import net.minecraft.entity.*;
-import net.minecraft.entity.ai.goal.*;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.boss.BossBar;
-import net.minecraft.entity.boss.ServerBossBar;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.mob.PathAwareEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.Box;
-import net.minecraft.world.World;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -28,11 +32,11 @@ import software.bernie.geckolib.core.object.PlayState;
 
 import java.util.*;
 
-public class MordromEntity extends HostileEntity implements GeoAnimatable {
+public class MordromEntity extends Monster implements GeoAnimatable {
     private final AnimatableInstanceCache cache = new software.bernie.geckolib.core.animatable.instance.SingletonAnimatableInstanceCache(this);
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("threeeyes");
 
-    private final ServerBossBar bossBar = new ServerBossBar(Text.literal("MORDROM"), BossBar.Color.RED, BossBar.Style.PROGRESS);
+    private final ServerBossEvent bossBar = new ServerBossEvent(Component.literal("MORDROM"), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
     private final Set<UUID> attackedPlayers = new HashSet<>();
     private final Set<UUID> playersInRange = new HashSet<>();
 
@@ -41,22 +45,22 @@ public class MordromEntity extends HostileEntity implements GeoAnimatable {
     private boolean aiEnabled = false;
     private int spawnTicks = 0;
 
-    public MordromEntity(EntityType<? extends HostileEntity> entityType, World world) {
+    public MordromEntity(EntityType<? extends Monster> entityType, Level world) {
         super(entityType, world);
-        this.experiencePoints = 5000;
-        this.setPersistent();
+        this.xpReward = 5000;
+        this.setPersistenceRequired();
     }
 
 @Override
-public boolean onKilledOther(ServerWorld world, LivingEntity victim) {
-    boolean result = super.onKilledOther(world, victim);
+public boolean killedEntity(ServerLevel world, LivingEntity victim) {
+    boolean result = super.killedEntity(world, victim);
 
-    if (victim instanceof ServerPlayerEntity serverPlayer) {
+    if (victim instanceof ServerPlayer serverPlayer) {
         world.getServer().execute(() -> {
             world.getServer().submit(() -> {
-                if (serverPlayer.networkHandler != null) {
-                    serverPlayer.networkHandler.disconnect(
-                        Text.literal("§cYour Death is certain. Your soul has been claimed by him. Now restart.")
+                if (serverPlayer.connection != null) {
+                    serverPlayer.connection.disconnect(
+                        Component.literal("§cYour Death is certain. Your soul has been claimed by him. Now restart.")
                     );
                 }
             });
@@ -67,40 +71,40 @@ public boolean onKilledOther(ServerWorld world, LivingEntity victim) {
 
 
     @Override
-    protected void initGoals() {
-        this.goalSelector.add(1, new MeleeAttackGoal(this, 1.2D, true));
-        this.targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, true, p -> !(p instanceof PlayerEntity player) || !player.isCreative()));
-        this.goalSelector.add(2, new WanderAroundFarGoal(this, 1.0));
-        this.goalSelector.add(3, new LookAroundGoal(this));
+    protected void registerGoals() {
+        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2D, true));
+        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true, p -> !(p instanceof Player player) || !player.isCreative()));
+        this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        this.goalSelector.addGoal(3, new RandomLookAroundGoal(this));
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (getWorld().isClient) return;
+        if (level().isClientSide) return;
 
         spawnTicks++;
 
         if (!initialized) {
             initialized = true;
-            if (getWorld() instanceof ServerWorld serverWorld) {
-                for (ServerPlayerEntity player : serverWorld.getPlayers()) {
+            if (level() instanceof ServerLevel serverWorld) {
+                for (ServerPlayer player : serverWorld.players()) {
                     bossBar.addPlayer(player);
                 }
             }
         }
 
-        bossBar.setPercent(this.getHealth() / this.getMaxHealth());
+        bossBar.setProgress(this.getHealth() / this.getMaxHealth());
 
         // Countdown phase (first 10 seconds)
         if (spawnTicks <= 200) {
             if (spawnTicks % 20 == 0) {
                 int secondsLeft = 10 - (spawnTicks / 20);
-                for (PlayerEntity player : getWorld().getPlayers()) {
-                    player.sendMessage(Text.literal("§cHe is here. RUN! [" + secondsLeft + "]"), true);
+                for (Player player : level().players()) {
+                    player.displayClientMessage(Component.literal("§cHe is here. RUN! [" + secondsLeft + "]"), true);
                 }
             }
-            this.setAiDisabled(true);
+            this.setNoAi(true);
             return;
         }
 
@@ -111,75 +115,75 @@ public boolean onKilledOther(ServerWorld world, LivingEntity victim) {
             EffectsManager.cutsceneTicks = 80;
         }
         if (spawnTicks <= 280) {
-            this.setAiDisabled(true);
+            this.setNoAi(true);
             return;
         }
 
         // Enable AI after cutscene
         if (!aiEnabled) {
-            this.setAiDisabled(false);
+            this.setNoAi(false);
             aiEnabled = true;
         }
 
         // Jumpscare + Damage Handling
-        Box hitbox = this.getBoundingBox().expand(3.0); // Range for jumpscare
-        List<ServerPlayerEntity> playersInHitbox = getWorld().getEntitiesByClass(ServerPlayerEntity.class, hitbox, p -> !p.isCreative());
+        AABB hitbox = this.getBoundingBox().inflate(3.0); // Range for jumpscare
+        List<ServerPlayer> playersInHitbox = level().getEntitiesOfClass(ServerPlayer.class, hitbox, p -> !p.isCreative());
 
-        for (PlayerEntity playerEntity : getWorld().getPlayers()) {
-            if (playerEntity instanceof ServerPlayerEntity player) {
+        for (Player playerEntity : level().players()) {
+            if (playerEntity instanceof ServerPlayer player) {
                 boolean inRange = playersInHitbox.contains(player);
 
-                if (inRange && !playersInRange.contains(player.getUuid())) {
+                if (inRange && !playersInRange.contains(player.getUUID())) {
                     EffectsManager.triggerJumpscare();
                     player.playSound(ModSounds.JUMPSCARE2, 1.0f, 1.0f);
-                    playersInRange.add(player.getUuid());
-                } else if (!inRange && playersInRange.contains(player.getUuid())) {
+                    playersInRange.add(player.getUUID());
+                } else if (!inRange && playersInRange.contains(player.getUUID())) {
                     EffectsManager.stopJumpscare();
-                    playersInRange.remove(player.getUuid());
+                    playersInRange.remove(player.getUUID());
                 }
             }
         }
 
-        for (ServerPlayerEntity player : playersInHitbox) {
-            if (!attackedPlayers.contains(player.getUuid())) {
-                attackedPlayers.add(player.getUuid());
+        for (ServerPlayer player : playersInHitbox) {
+            if (!attackedPlayers.contains(player.getUUID())) {
+                attackedPlayers.add(player.getUUID());
 
                 float damage = 14.0F;
-                player.damage(getDamageSources().mobAttack(this), damage);
+                player.hurt(damageSources().mobAttack(this), damage);
             }
         }
 
         // Despawn after all non-creative players are dead
-        if (getWorld().getPlayers().stream().noneMatch(p -> !p.isCreative() && !p.isSpectator() && p.isAlive())) {
+        if (level().players().stream().noneMatch(p -> !p.isCreative() && !p.isSpectator() && p.isAlive())) {
             this.discard();
         }
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
-        boolean result = super.damage(source, amount);
-        if (!getWorld().isClient && this.getHealth() <= 0 && source.getAttacker() instanceof PlayerEntity player) {
-            player.sendMessage(Text.literal(".. --- / -. .-.. .. --. .... - / .. ... / . - .-. -. .- .-.."), false);
+    public boolean hurt(DamageSource source, float amount) {
+        boolean result = super.hurt(source, amount);
+        if (!level().isClientSide && this.getHealth() <= 0 && source.getEntity() instanceof Player player) {
+            player.displayClientMessage(Component.literal(".. --- / -. .-.. .. --. .... - / .. ... / . - .-. -. .- .-.."), false);
         }
         return result;
     }
 
     @Override
-    public void onDeath(DamageSource source) {
-        super.onDeath(source);
-        bossBar.clearPlayers();
+    public void die(DamageSource source) {
+        super.die(source);
+        bossBar.removeAllPlayers();
         EffectsManager.stopJumpscare();
         playersInRange.clear();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENTITY_WITHER_HURT;
+        return SoundEvents.WITHER_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENTITY_WITHER_DEATH;
+        return SoundEvents.WITHER_DEATH;
     }
 
     @Override
@@ -197,15 +201,15 @@ public boolean onKilledOther(ServerWorld world, LivingEntity victim) {
 
     @Override
     public double getTick(Object animatable) {
-        return age;
+        return tickCount;
     }
 
-    public static DefaultAttributeContainer.Builder createMobAttributes() {
-        return PathAwareEntity.createMobAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 500.0)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 17.0)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.35)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 80.0)
-                .add(EntityAttributes.GENERIC_ATTACK_KNOCKBACK, 2.0);
+    public static AttributeSupplier.Builder createMobAttributes() {
+        return PathfinderMob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 500.0)
+                .add(Attributes.ATTACK_DAMAGE, 17.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.35)
+                .add(Attributes.FOLLOW_RANGE, 80.0)
+                .add(Attributes.ATTACK_KNOCKBACK, 2.0);
     }
 }

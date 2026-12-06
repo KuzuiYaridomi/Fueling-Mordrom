@@ -1,10 +1,10 @@
 package net.fuelingmordrom.hud;
 
 import net.fuelingmordrom.sound.ModSounds;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.resources.ResourceLocation;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -12,8 +12,8 @@ import java.util.Random;
 
 @Environment(EnvType.CLIENT)
 public class JumpscareHUD {
-    private static final Identifier IMAGE_1 = new Identifier("fuelingmordrom", "textures/gui/jumpscaremordrom.png");
-    private static final Identifier IMAGE_2 = new Identifier("fuelingmordrom", "textures/gui/redvisualglitch.png");
+    private static final ResourceLocation IMAGE_1 = new ResourceLocation("fuelingmordrom", "textures/gui/jumpscaremordrom.png");
+    private static final ResourceLocation IMAGE_2 = new ResourceLocation("fuelingmordrom", "textures/gui/redvisualglitch.png");
 
     private static boolean active = false;
     private static boolean playedSound = false;
@@ -38,7 +38,7 @@ public class JumpscareHUD {
     }
 
     /** Render the jumpscare each frame */
-    public static void render(DrawContext context, float tickDelta) {
+    public static void render(GuiGraphics context, float tickDelta) {
         if (!active) return;
 
         // Check real‐world timer
@@ -47,12 +47,12 @@ public class JumpscareHUD {
             return;
         }
 
-        MinecraftClient client = MinecraftClient.getInstance();
-        int width = client.getWindow().getScaledWidth();
-        int height = client.getWindow().getScaledHeight();
+        Minecraft client = Minecraft.getInstance();
+        int width = client.getWindow().getGuiScaledWidth();
+        int height = client.getWindow().getGuiScaledHeight();
 
         // Alternate between two images every few game ticks for glitch effect
-        Identifier texture = ((client.world != null ? client.world.getTime() : 0) % 6 < 3)
+        ResourceLocation texture = ((client.level != null ? client.level.getGameTime() : 0) % 6 < 3)
                 ? IMAGE_1
                 : IMAGE_2;
 
@@ -60,12 +60,12 @@ public class JumpscareHUD {
         int x = (width / 2) - 128;
         int y = (height / 2) - 128 + random.nextInt(5) - 2;
 
-        context.drawTexture(texture, x, y, 0, 0, 256, 256, 256, 256);
+        context.blit(texture, x, y, 0, 0, 256, 256, 256, 256);
 
         // Play the jumpscare sound once
         if (!playedSound) {
             client.getSoundManager()
-                  .play(PositionedSoundInstance.master(ModSounds.JUMPSCARE2, 1.0F));
+                  .play(SimpleSoundInstance.forUI(ModSounds.JUMPSCARE2, 1.0F));
             playedSound = true;
         }
     }

@@ -1,10 +1,10 @@
 package net.fuelingmordrom.effects;
 
-import net.minecraft.entity.Entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class EffectsManager {
@@ -14,7 +14,7 @@ public class EffectsManager {
     
 
     public static boolean triggerFakeCrash = false;
-public static final Identifier FAKE_CRASH_PACKET_ID = new Identifier("fuelingmordrom", "trigger_fake_crash");
+public static final ResourceLocation FAKE_CRASH_PACKET_ID = new ResourceLocation("fuelingmordrom", "trigger_fake_crash");
 
     public static void startShake(int ticks, float strength) {
         shakeTicks = ticks;

@@ -16,18 +16,17 @@ import net.fuelingmordrom.sound.ModSounds;
 import net.fuelingmordrom.util.CompassUtils;
 import net.fuelingmordrom.world.ModBiomes;
 import net.fuelingmordrom.world.StructureSpawner;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.ChestBlockEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import java.util.Random;
 
 public class FuelingMordromMod implements ModInitializer {
@@ -50,7 +49,7 @@ private static int logTimer = 0;
     private BlockPos offsetPos(BlockPos origin, int distance) {
         int dx = (random.nextBoolean() ? 1 : -1) * (random.nextInt(distance) + 1);
         int dz = (random.nextBoolean() ? 1 : -1) * (random.nextInt(distance) + 1);
-        return origin.add(dx, 0, dz);
+        return origin.offset(dx, 0, dz);
     }
 
     @Override
@@ -69,14 +68,14 @@ private static int logTimer = 0;
         });
 
          ServerTickEvents.END_SERVER_TICK.register(srv -> {
-    for (ServerPlayerEntity p : srv.getPlayerManager().getPlayerList()) {
+    for (ServerPlayer p : srv.getPlayerList().getPlayers()) {
         StructureSpawner.checkFreeWillItem(p);
     }
 
-    for (ServerPlayerEntity player : srv.getPlayerManager().getPlayerList()) {
-        if (player.getMainHandStack().getItem() instanceof StructureCompassItem ||
-            player.getOffHandStack().getItem() instanceof StructureCompassItem) {
-            CompassUtils.tickCompassSubtitle(player, player.getServerWorld().getTime(), StructureSpawner.freeWillChestPos);
+    for (ServerPlayer player : srv.getPlayerList().getPlayers()) {
+        if (player.getMainHandItem().getItem() instanceof StructureCompassItem ||
+            player.getOffhandItem().getItem() instanceof StructureCompassItem) {
+            CompassUtils.tickCompassSubtitle(player, player.serverLevel().getGameTime(), StructureSpawner.freeWillChestPos);
         }
     }
 });
@@ -87,67 +86,67 @@ private static int logTimer = 0;
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             StructureSpawner.spawnStructureOnLoad(server);
             if (StructureSpawner.freeWillChestPos != null) {
-                ServerWorld world = server.getOverworld();
+                ServerLevel world = server.overworld();
                 BlockEntity be = world.getBlockEntity(StructureSpawner.freeWillChestPos);
                 if (be instanceof ChestBlockEntity chest) {
                     int current = 0;
-                    for (int i = 0; i < chest.size(); i++) {
-                        ItemStack stack = chest.getStack(i);
-                        if (stack.getItem() == Items.PAPER && stack.hasCustomName()
-                                && stack.getName().getString().equals("Free Will")) {
+                    for (int i = 0; i < chest.getContainerSize(); i++) {
+                        ItemStack stack = chest.getItem(i);
+                        if (stack.getItem() == Items.PAPER && stack.hasCustomHoverName()
+                                && stack.getHoverName().getString().equals("Free Will")) {
                             current += stack.getCount();
                         }
                     }
-                    int onlinePlayers = server.getPlayerManager().getPlayerList().size();
+                    int onlinePlayers = server.getPlayerList().getPlayers().size();
                     if (current < onlinePlayers) {
-                        chest.setStack(0, StructureSpawner.createFreeWillStack());
+                        chest.setItem(0, StructureSpawner.createFreeWillStack());
                     }
                 }
             }
         });
 
         ServerTickEvents.END_WORLD_TICK.register(world -> {
-            if (world.isClient) return;
+            if (world.isClientSide) return;
 
-            for (ServerPlayerEntity player : world.getPlayers()) {
+            for (ServerPlayer player : world.players()) {
                 int progressionDay = ProgressionManager.getProgressionDay(player);
                    
                 MinecraftServer server = world.getServer();
 
-        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {       
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {       
        }
 
                 
 
                 // === OneEye Spawn (Day 1) ===
                 if (progressionDay == 1 && --oneEyeSpawnTimer <= 0) {
-                    BlockPos pos = offsetPos(player.getBlockPos(), 5);
+                    BlockPos pos = offsetPos(player.blockPosition(), 5);
                     String cmd = String.format("summon fuelingmordrom:one_eye %d %d %d", pos.getX(), pos.getY(), pos.getZ());
-                    player.getServer().getCommandManager().executeWithPrefix(player.getCommandSource().withLevel(4), cmd);
+                    player.getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4), cmd);
                     resetOneEyeTimer(); // ✅ use reset method
                 }
 
                 // === TwoEyes Spawn (Day 2) ===
                 if (progressionDay == 2 && --twoEyesSpawnTimer <= 0 && !twoEyesActive) {
-                    BlockPos pos = offsetPos(player.getBlockPos(), 20);
+                    BlockPos pos = offsetPos(player.blockPosition(), 20);
                     String cmd = String.format("summon fuelingmordrom:two_eyes %d %d %d", pos.getX(), pos.getY(), pos.getZ());
-                    player.getServer().getCommandManager().executeWithPrefix(player.getCommandSource().withLevel(4), cmd);
+                    player.getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4), cmd);
                     resetTwoEyesTimer(); // ✅ use reset method
                     twoEyesActive = true;
                     twoEyesLifetime = 20 * 60;
                 }
 
                 if (twoEyesActive && --twoEyesLifetime <= 0) {
-                    world.getEntitiesByType(ModEntities.TWO_EYES, entity -> true).forEach(entity -> entity.discard());
+                    world.getEntities(ModEntities.TWO_EYES, entity -> true).forEach(entity -> entity.discard());
                     twoEyesActive = false;
                 }
 
                 // === Mordrom Spawn (Day 3 sunset) ===
-                long timeOfDay = world.getTimeOfDay() % 24000;
+                long timeOfDay = world.getDayTime() % 24000;
                 if (progressionDay == 3 && timeOfDay >= 18000 && !mordromSpawned) {
-                    BlockPos pos = offsetPos(player.getBlockPos(), 50);
+                    BlockPos pos = offsetPos(player.blockPosition(), 50);
                     String cmd = String.format("summon fuelingmordrom:mordrom %d %d %d", pos.getX(), pos.getY(), pos.getZ());
-                    player.getServer().getCommandManager().executeWithPrefix(player.getCommandSource().withLevel(4), cmd);
+                    player.getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4), cmd);
                     mordromSpawned = true;
                     System.out.println("MordromEntity summoned via command.");
                 }
@@ -156,11 +155,11 @@ private static int logTimer = 0;
                 if (progressionDay == 4 && mordromKilled) {
                     if (!player.isCreative()) {
                         if (!ProgressionManager.get(player).hasFoundFreeWill) {
-                            player.teleport(player.getX(), -65, player.getZ());
+                            player.teleportToWithTicket(player.getX(), -65, player.getZ());
                             player.kill();
-                            player.networkHandler.disconnect(Text.literal("You can never escape the abyss. Now sleep forever"));
+                            player.connection.disconnect(Component.literal("You can never escape the abyss. Now sleep forever"));
                         } else {
-                            player.sendMessage(Text.literal("You chose to live the life you always wanted."), false);
+                            player.displayClientMessage(Component.literal("You chose to live the life you always wanted."), false);
                         }
                     }
                     mordromKilled = false; // ✅ reset global flag
@@ -174,11 +173,11 @@ private static int logTimer = 0;
 
                 // === Compass Sync ===
                 if (StructureSpawner.freeWillChestPos != null) {
-                    for (ItemStack stack : player.getInventory().main) {
+                    for (ItemStack stack : player.getInventory().items) {
                         if (stack.getItem() == Items.COMPASS) {
-                            NbtCompound nbt = stack.getOrCreateNbt();
+                            CompoundTag nbt = stack.getOrCreateTag();
                             nbt.putBoolean("LodestoneTracked", true);
-                            nbt.put("LodestonePos", NbtHelper.fromBlockPos(StructureSpawner.freeWillChestPos));
+                            nbt.put("LodestonePos", NbtUtils.writeBlockPos(StructureSpawner.freeWillChestPos));
                             nbt.putString("LodestoneDimension", "\"minecraft:overworld\"");
                         }
                     }
@@ -188,7 +187,7 @@ private static int logTimer = 0;
                 boolean mordromSeen = ProgressionManager.get(player).hasSeenMordrom;
                 boolean mordromDead = ProgressionManager.get(player).mordromKilled;
                 if (progressionDay == 3 && mordromSeen && !mordromDead) {
-                    world.setTimeOfDay(world.getTimeOfDay());
+                    world.setDayTime(world.getDayTime());
                 }
 
                 // === Reset cycle if killed by Mordrom ===
@@ -208,10 +207,10 @@ private static int logTimer = 0;
     }
 
 
-    public static void resetDayCycle(ServerWorld world, ServerPlayerEntity player) {
+    public static void resetDayCycle(ServerLevel world, ServerPlayer player) {
         mordromSpawned = false;
         mordromKilled = false;
-        world.setTimeOfDay(0);
+        world.setDayTime(0);
         ProgressionManager.setProgressionDay(player, 0);
         ProgressionManager.markPlayerKilledByMordrom(player, false);
         System.out.println("Mordrom cycle reset. Time set to Day 0.");

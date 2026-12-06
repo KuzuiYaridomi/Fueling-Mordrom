@@ -2,17 +2,17 @@ package net.fuelingmordrom.entity;
 
 import net.fuelingmordrom.effects.EffectsManager;
 import net.fuelingmordrom.sound.ModSounds;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.mob.PathAwareEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.Box;
-import net.minecraft.world.World;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -20,22 +20,22 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class TwoEyesEntity extends PathAwareEntity implements GeoEntity {
+public class TwoEyesEntity extends PathfinderMob implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     private boolean hasAttacked = false;
     private int lifeTimeTicks = 60 * 20;
 
-    public TwoEyesEntity(EntityType<? extends PathAwareEntity> type, World world) {
+    public TwoEyesEntity(EntityType<? extends PathfinderMob> type, Level world) {
         super(type, world);
-        this.setAiDisabled(false);
+        this.setNoAi(false);
     }
 
     @Override
 public void tick() {
     super.tick();
 
-    if (getWorld().isClient || hasAttacked) return;
+    if (level().isClientSide || hasAttacked) return;
 
     if (--lifeTimeTicks <= 0) {
         this.discard();
@@ -44,21 +44,21 @@ public void tick() {
 }
 
     @Override
-protected void initGoals() {
-    this.goalSelector.add(1, new ChargeAtPlayerGoal());
+protected void registerGoals() {
+    this.goalSelector.addGoal(1, new ChargeAtPlayerGoal());
 }
 
-private class ChargeAtPlayerGoal extends net.minecraft.entity.ai.goal.Goal {
-    private PlayerEntity target;
+private class ChargeAtPlayerGoal extends net.minecraft.world.entity.ai.goal.Goal {
+    private Player target;
 
     @Override
-    public boolean canStart() {
-        for (PlayerEntity player : getWorld().getPlayers()) {
-            Vec3d start = player.getCameraPosVec(1.0F);
-            Vec3d direction = player.getRotationVec(1.0F);
-            Vec3d end = start.add(direction.multiply(40.0));
-            Box box = getBoundingBox().expand(0.5);
-            if (box.raycast(start, end).isPresent()) {
+    public boolean canUse() {
+        for (Player player : level().players()) {
+            Vec3 start = player.getEyePosition(1.0F);
+            Vec3 direction = player.getViewVector(1.0F);
+            Vec3 end = start.add(direction.scale(40.0));
+            AABB box = getBoundingBox().inflate(0.5);
+            if (box.clip(start, end).isPresent()) {
                 this.target = player;
                 return true;
             }
@@ -69,7 +69,7 @@ private class ChargeAtPlayerGoal extends net.minecraft.entity.ai.goal.Goal {
     @Override
     public void start() {
         if (target != null && !hasAttacked) {
-            getNavigation().startMovingTo(target, 1.5);
+            getNavigation().moveTo(target, 1.5);
         }
     }
 
@@ -80,20 +80,20 @@ public void tick() {
     if (target == null || !target.isAlive()) return;
 
     // Face and pathfind toward player (fixes spinning issue)
-    lookAtEntity(target, 30.0F, 30.0F);
-    getNavigation().startMovingTo(target, 1.5);
+    lookAt(target, 30.0F, 30.0F);
+    getNavigation().moveTo(target, 1.5);
 
     if (distanceTo(target) <= 1.5 && !hasAttacked) {
         hasAttacked = true;
 
-        if (getWorld() instanceof ServerWorld serverWorld && target instanceof ServerPlayerEntity sp) {
+        if (level() instanceof ServerLevel serverWorld && target instanceof ServerPlayer sp) {
             EffectsManager.triggerJumpscare();
             sp.playSound(ModSounds.JUMPSCARE2, 1.0F, 1.0F);
 
             serverWorld.getServer().execute(() -> {
-                sp.damage(sp.getDamageSources().mobAttack(TwoEyesEntity.this), Float.MAX_VALUE);
-                sp.sendMessage(Text.literal("§4You were killed by Zoomer"), false);
-                sp.getInventory().clear();
+                sp.hurt(sp.damageSources().mobAttack(TwoEyesEntity.this), Float.MAX_VALUE);
+                sp.displayClientMessage(Component.literal("§4You were killed by Zoomer"), false);
+                sp.getInventory().clearContent();
             });
 
             serverWorld.getServer().execute(EffectsManager::triggerCrash);
@@ -104,15 +104,15 @@ public void tick() {
 }
 
     @Override
-    public boolean shouldContinue() {
+    public boolean canContinueToUse() {
         return !hasAttacked && target != null && target.isAlive();
     }
 }
 
     
     @Override
-    public Text getName() {
-        return Text.literal("Zoomer");
+    public Component getName() {
+        return Component.literal("Zoomer");
     }
 
     @Override
@@ -126,11 +126,11 @@ public void tick() {
         return cache;
     }
 
-    public static DefaultAttributeContainer.Builder createMobAttributes() {
-        return PathAwareEntity.createMobAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 20.0)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 1.0)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 40.0);
+    public static AttributeSupplier.Builder createMobAttributes() {
+        return PathfinderMob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 20.0)
+                .add(Attributes.MOVEMENT_SPEED, 1.0)
+                .add(Attributes.FOLLOW_RANGE, 40.0);
     }
 }
 

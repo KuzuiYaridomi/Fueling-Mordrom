@@ -1,30 +1,29 @@
 package net.fuelingmordrom.entity;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.PathAwareEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-
 import java.util.EnumSet;
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
-public class FakeMrKuzuEntity extends PathAwareEntity {
+public class FakeMrKuzuEntity extends PathfinderMob {
 
-    public FakeMrKuzuEntity(EntityType<? extends PathAwareEntity> entityType, World world) {
+    public FakeMrKuzuEntity(EntityType<? extends PathfinderMob> entityType, Level world) {
         super(entityType, world);
-        this.setPersistent();
-        this.setAiDisabled(false);
+        this.setPersistenceRequired();
+        this.setNoAi(false);
     }
 
     @Override
-    protected void initGoals() {
-        this.goalSelector.add(1, new FollowPlayerGoal());
+    protected void registerGoals() {
+        this.goalSelector.addGoal(1, new FollowPlayerGoal());
     }
 
 
@@ -34,49 +33,49 @@ public class FakeMrKuzuEntity extends PathAwareEntity {
     }
 
     @Override
-public boolean damage(DamageSource source, float amount) {
+public boolean hurt(DamageSource source, float amount) {
     return false; // Will play animation but not lose health
 }
 
-    public static DefaultAttributeContainer.Builder createMobAttributes() {
-        return PathAwareEntity.createMobAttributes()
-            .add(EntityAttributes.GENERIC_MAX_HEALTH, 1000.0)
-            .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3)
-            .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 100.0);
+    public static AttributeSupplier.Builder createMobAttributes() {
+        return PathfinderMob.createMobAttributes()
+            .add(Attributes.MAX_HEALTH, 1000.0)
+            .add(Attributes.MOVEMENT_SPEED, 0.3)
+            .add(Attributes.FOLLOW_RANGE, 100.0);
     }
 
     private class FollowPlayerGoal extends Goal {
         public FollowPlayerGoal() {
-            this.setControls(EnumSet.of(Control.MOVE));
+            this.setFlags(EnumSet.of(Flag.MOVE));
         }
 
         @Override
-        public boolean canStart() {
+        public boolean canUse() {
             return true;
         }
 
         @Override
         public void tick() {
             super.tick();
-            PlayerEntity closest = getWorld().getClosestPlayer(FakeMrKuzuEntity.this, 70);
+            Player closest = level().getNearestPlayer(FakeMrKuzuEntity.this, 70);
             if (closest != null) {
-                lookAtEntity(closest, 30.0F, 30.0F);
-                getNavigation().startMovingTo(closest, 1.0);
+                lookAt(closest, 30.0F, 30.0F);
+                getNavigation().moveTo(closest, 1.0);
             } else {
                 // Fallback: teleport to closest player within 100 blocks
-                List<? extends PlayerEntity> players = getWorld().getPlayers();
+                List<? extends Player> players = level().players();
                 double closestDistance = Double.MAX_VALUE;
-                PlayerEntity fallbackTarget = null;
-                for (PlayerEntity p : players) {
-                    double d = FakeMrKuzuEntity.this.squaredDistanceTo(p);
+                Player fallbackTarget = null;
+                for (Player p : players) {
+                    double d = FakeMrKuzuEntity.this.distanceToSqr(p);
                     if (d < 100 * 100 && d < closestDistance) {
                         closestDistance = d;
                         fallbackTarget = p;
                     }
                 }
-                if (fallbackTarget != null && getWorld() instanceof ServerWorld) {
-                    BlockPos tp = fallbackTarget.getBlockPos().add(1, 0, 1);
-                    FakeMrKuzuEntity.this.teleport(tp.getX(), tp.getY(), tp.getZ(), true);
+                if (fallbackTarget != null && level() instanceof ServerLevel) {
+                    BlockPos tp = fallbackTarget.blockPosition().offset(1, 0, 1);
+                    FakeMrKuzuEntity.this.randomTeleport(tp.getX(), tp.getY(), tp.getZ(), true);
                 }
             }
             
