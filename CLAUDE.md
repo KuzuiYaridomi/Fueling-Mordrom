@@ -118,6 +118,9 @@ src/main/resources/
 - Mob speed: the movement-speed attribute is roughly squared in practice. Anything above about
   0.4 overshoots path nodes and runs in circles (the old Zoomer bug). For fast charges, set the
   velocity directly (see `TwoEyesEntity`).
+- VS Code null analysis is **off** (`.vscode/settings.json`). Minecraft's JSpecify annotations made
+  it flag almost every call. Run `gradlew build` (javac `-Xlint:all`) to check for warnings; it should
+  report 0. Still copy nullable fields like `client.level` into a local before you null-check them.
 - Mixin targets are plain strings: when Minecraft updates, re-check them against
   `genSources`. With `defaultRequire: 1` a missed target crashes on startup.
 

@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.fuelingmordrom.hud.JumpscareHUD;
 import net.fuelingmordrom.network.ScarePayload;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
@@ -57,7 +58,8 @@ public final class ClientEffects {
 
     /** The entity the camera should look at right now, or null. */
     public static @Nullable Entity cutsceneTarget(Minecraft client) {
-        if (cutsceneTicks <= 0 || client.level == null) return null;
-        return client.level.getEntity(cutsceneEntityId);
+        ClientLevel level = client.level;
+        if (cutsceneTicks <= 0 || level == null) return null;
+        return level.getEntity(cutsceneEntityId);
     }
 }

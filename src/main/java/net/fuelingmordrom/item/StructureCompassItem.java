@@ -30,7 +30,6 @@ public class StructureCompassItem extends CompassItem {
 
     // Tooltip shows current target
     @Override
-    @SuppressWarnings("deprecation")
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         BlockPos pos = StructureSpawner.compassTarget();
 

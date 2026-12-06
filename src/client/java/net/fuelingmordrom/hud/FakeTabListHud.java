@@ -7,7 +7,10 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Scoreboard;
@@ -21,21 +24,22 @@ public class FakeTabListHud {
 
     public static void render(GuiGraphics context, DeltaTracker tickCounter) {
         Minecraft client = Minecraft.getInstance();
-        if (!client.options.keyPlayerList.isDown() || client.player == null || client.level == null) return;
-
         PlayerTabOverlay playerListHud = client.gui.getTabList();
 
-        PlayerInfo entry = client.getConnection() != null
-                ? client.getConnection().getPlayerInfo(client.player.getUUID())
-                : null;
+        LocalPlayer player = client.player;
+        ClientLevel level = client.level;
+        ClientPacketListener connection = client.getConnection();
+        if (!client.options.keyPlayerList.isDown() || player == null || level == null || connection == null) return;
+
+        PlayerInfo entry = connection.getPlayerInfo(player.getUUID());
         if (entry != null) {
-            entry.setTabListDisplayName(Component.literal(client.player.getName().getString()).withStyle(ChatFormatting.YELLOW));
+            entry.setTabListDisplayName(Component.literal(player.getName().getString()).withStyle(ChatFormatting.YELLOW));
         }
 
         playerListHud.setFooter(Component.literal("Fueling Mordröm - Local Simulation"));
         playerListHud.setHeader(Component.literal("Players"));
 
-        Scoreboard scoreboard = client.level.getScoreboard();
+        Scoreboard scoreboard = level.getScoreboard();
         playerListHud.render(context, context.guiWidth(), scoreboard, scoreboard.getDisplayObjective(DisplaySlot.LIST));
     }
 }

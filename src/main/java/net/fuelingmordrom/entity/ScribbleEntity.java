@@ -39,7 +39,7 @@ public class ScribbleEntity extends PathfinderMob implements GeoEntity {
     }
 
     @Override
-    public boolean canBeCollidedWith(net.minecraft.world.entity.Entity entity) {
+    public boolean canBeCollidedWith(@org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity entity) {
         return false;
     }
 
