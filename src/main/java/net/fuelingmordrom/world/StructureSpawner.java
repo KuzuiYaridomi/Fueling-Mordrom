@@ -122,12 +122,13 @@ public class StructureSpawner {
 
         RandomSource random = world.getRandom();
         ChestBlockEntity stash = chests.get(random.nextInt(chests.size()));
-        for (ChestBlockEntity chest : chests) {
-            if (chest != stash) fillDecoy(chest, random);
-        }
+        List<ChestBlockEntity> decoys = new ArrayList<>(chests);
+        decoys.remove(stash);
+        fillLoot(decoys, random);
+
         int papers = Math.max(1, server.getPlayerList().getPlayerCount());
         for (int i = 0; i < papers; i++) putInRandomSlot(stash, createFreeWillStack(), random);
-        if (random.nextBoolean()) putInRandomSlot(stash, junk(random), random); // not the only thing in there
+        putInRandomSlot(stash, food(random), random); // looks like every other chest
         stash.setChanged();
 
         freeWillChestPos = stash.getBlockPos().immutable();
@@ -155,32 +156,76 @@ public class StructureSpawner {
         }
     }
 
-    /** Decoys: a third empty, a quarter plain paper (it looks like the real thing at a glance), the rest junk. */
-    private static void fillDecoy(ChestBlockEntity chest, RandomSource random) {
-        float roll = random.nextFloat();
-        if (roll < 0.35f) return;
-        if (roll < 0.60f) {
-            putInRandomSlot(chest, new ItemStack(Items.PAPER, 1 + random.nextInt(3)), random);
-        } else {
-            int stacks = 1 + random.nextInt(3);
-            for (int i = 0; i < stacks; i++) putInRandomSlot(chest, junk(random), random);
+    /**
+     * The other chests are worth opening, so the player has to search them all:
+     * <ul>
+     *   <li>shared across the whole house: 1-5 golden apples, 3-10 diamonds, 1-2 iron spears</li>
+     *   <li>every chest: some food; often something useful; sometimes plain paper (the fake-out)</li>
+     * </ul>
+     */
+    private static void fillLoot(List<ChestBlockEntity> decoys, RandomSource random) {
+        if (decoys.isEmpty()) return;
+
+        spread(decoys, Items.GOLDEN_APPLE, 1 + random.nextInt(5), 1 + random.nextInt(3), random);
+        spread(decoys, Items.DIAMOND, 3 + random.nextInt(8), 1 + random.nextInt(3), random);
+        int spears = 1 + random.nextInt(2);
+        for (int i = 0; i < spears; i++) {
+            putInRandomSlot(decoys.get(random.nextInt(decoys.size())), new ItemStack(Items.IRON_SPEAR), random);
         }
-        chest.setChanged();
+
+        for (ChestBlockEntity chest : decoys) {
+            putInRandomSlot(chest, food(random), random);
+            if (random.nextFloat() < 0.6f) putInRandomSlot(chest, useful(random), random);
+            if (random.nextFloat() < 0.25f) putInRandomSlot(chest, new ItemStack(Items.PAPER, 1 + random.nextInt(3)), random);
+            if (random.nextFloat() < 0.3f) putInRandomSlot(chest, junk(random), random);
+            chest.setChanged();
+        }
+    }
+
+    /** Splits {@code total} items into {@code piles} stacks in random chests. */
+    private static void spread(List<ChestBlockEntity> chests, net.minecraft.world.item.Item item, int total, int piles, RandomSource random) {
+        piles = Math.min(piles, total);
+        for (int i = 0; i < piles; i++) {
+            int count = i == piles - 1 ? total : 1 + random.nextInt(total - (piles - 1 - i));
+            total -= count;
+            putInRandomSlot(chests.get(random.nextInt(chests.size())), new ItemStack(item, count), random);
+        }
+    }
+
+    private static ItemStack food(RandomSource random) {
+        return switch (random.nextInt(7)) {
+            case 0 -> new ItemStack(Items.BREAD, 2 + random.nextInt(4));
+            case 1 -> new ItemStack(Items.COOKED_BEEF, 2 + random.nextInt(3));
+            case 2 -> new ItemStack(Items.BAKED_POTATO, 2 + random.nextInt(4));
+            case 3 -> new ItemStack(Items.COOKED_CHICKEN, 2 + random.nextInt(3));
+            case 4 -> new ItemStack(Items.APPLE, 1 + random.nextInt(3));
+            case 5 -> new ItemStack(Items.COOKED_MUTTON, 2 + random.nextInt(3));
+            default -> new ItemStack(Items.SWEET_BERRIES, 3 + random.nextInt(6));
+        };
+    }
+
+    private static ItemStack useful(RandomSource random) {
+        return switch (random.nextInt(8)) {
+            case 0 -> new ItemStack(Items.TORCH, 4 + random.nextInt(9));
+            case 1 -> new ItemStack(Items.IRON_INGOT, 2 + random.nextInt(4));
+            case 2 -> new ItemStack(Items.ARROW, 4 + random.nextInt(7));
+            case 3 -> new ItemStack(Items.COAL, 3 + random.nextInt(6));
+            case 4 -> new ItemStack(Items.BOW);
+            case 5 -> new ItemStack(Items.SHIELD);
+            case 6 -> new ItemStack(Items.IRON_PICKAXE);
+            default -> new ItemStack(Items.OAK_LOG, 4 + random.nextInt(5));
+        };
     }
 
     private static ItemStack junk(RandomSource random) {
-        return switch (random.nextInt(12)) {
+        return switch (random.nextInt(8)) {
             case 0 -> new ItemStack(Items.STICK, 1 + random.nextInt(6));
             case 1 -> new ItemStack(Items.BIRCH_SAPLING, 1 + random.nextInt(2));
             case 2 -> new ItemStack(Items.STRING, 1 + random.nextInt(3));
             case 3 -> new ItemStack(Items.BONE, 1 + random.nextInt(2));
             case 4 -> new ItemStack(Items.ALLIUM);
             case 5 -> new ItemStack(Items.OXEYE_DAISY, 1 + random.nextInt(2));
-            case 6 -> new ItemStack(Items.SWEET_BERRIES, 2 + random.nextInt(5));
-            case 7 -> new ItemStack(Items.BREAD);
-            case 8 -> new ItemStack(Items.FEATHER, 1 + random.nextInt(3));
-            case 9 -> new ItemStack(Items.WHEAT_SEEDS, 1 + random.nextInt(4));
-            case 10 -> new ItemStack(Items.BOOK);
+            case 6 -> new ItemStack(Items.FEATHER, 1 + random.nextInt(3));
             default -> new ItemStack(Items.CANDLE);
         };
     }

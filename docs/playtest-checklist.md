@@ -12,7 +12,8 @@ day. Use `/time add`, not `/time set`: `set` moves the clock backwards. Check th
 - [ ] `/tp` to that position: the birch tree house sits on the ground (no floating roots on a
       slope), with no chopped trees poking through it.
 - [ ] Climb the spiral stairs into the cabin, then the ladder and trapdoor into the attic.
-- [ ] Open chests: most are decoys (paper, junk, empty). **Exactly one** has the Free Will.
+- [ ] Open the chests: every one has food. Across the house there are 1–5 golden apples,
+      3–10 diamonds and 1–2 iron spears. Some have plain paper. **Exactly one** has the Free Will.
 - [ ] A vanilla compass points at the house.
 - [ ] The day/night cycle runs noticeably fast (about 2.25×).
 
