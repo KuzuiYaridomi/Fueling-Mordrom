@@ -14,11 +14,10 @@ import net.fuelingmordrom.client.renderer.MordromRenderer;
 import net.fuelingmordrom.client.renderer.OneEyeRenderer;
 import net.fuelingmordrom.client.renderer.ScribbleRenderer;
 import net.fuelingmordrom.client.renderer.TwoEyesRenderer;
-import net.fuelingmordrom.effects.EffectsManager;
 import net.fuelingmordrom.entity.ModEntities;
 import net.fuelingmordrom.hud.FakeTabListHud;
 import net.fuelingmordrom.hud.JumpscareHUD;
-import net.fuelingmordrom.network.FakeCrashPayload;
+import net.fuelingmordrom.network.ScarePayload;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
@@ -34,8 +33,8 @@ public class FuelingMordromClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.ONE_EYE, OneEyeRenderer::new);
         EntityRendererRegistry.register(ModEntities.SCRIBBLE, ScribbleRenderer::new);
 
-        ClientPlayNetworking.registerGlobalReceiver(FakeCrashPayload.TYPE,
-            (payload, context) -> EffectsManager.triggerFakeCrash = true);
+        // Scares sent by the server: jumpscare, cutscene, shake, fake crash.
+        ClientPlayNetworking.registerGlobalReceiver(ScarePayload.TYPE, (payload, context) -> ClientEffects.handle(payload));
 
         // Drawn last, on top of the vanilla HUD (was a mixin at the TAIL of Gui.render).
         HudElementRegistry.addLast(FuelingMordromMod.id("jumpscare"), JumpscareHUD::render);
@@ -53,12 +52,6 @@ public class FuelingMordromClient implements ClientModInitializer {
             }
         });
 
-        System.out.println("Fueling Mordröm client initialized.");
-
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.player != null && client.player.isDeadOrDying()) {
-                EffectsManager.stopJumpscare();
-            }
-        });
+        ClientTickEvents.END_CLIENT_TICK.register(ClientEffects::tick);
     }
 }

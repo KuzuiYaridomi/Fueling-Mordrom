@@ -7,11 +7,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fuelingmordrom.effects.EffectsManager;
+import net.fuelingmordrom.FuelingMordromMod;
+import net.fuelingmordrom.client.ClientEffects;
 import net.minecraft.client.Minecraft;
 import java.io.IOException;
 import java.nio.file.Paths;
-import java.awt.Desktop;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.Path;
 import java.nio.file.Files;
@@ -22,8 +22,8 @@ public class MinecraftClientMixin {
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void injectFakeCrash(CallbackInfo ci) {
-        if (EffectsManager.triggerFakeCrash) {
-            EffectsManager.triggerFakeCrash = false;
+        if (ClientEffects.crashNow) {
+            ClientEffects.crashNow = false;
 
             // 1. Create and save custom fake crash report
             String fakeReport = generateCustomCrashReport();
@@ -59,14 +59,12 @@ public class MinecraftClientMixin {
         Path reportPath = downloadsPath.resolve("FromHim.txt");
         Files.writeString(reportPath, content, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
 
-        System.out.println("✅ Fake crash report written to: " + reportPath.toAbsolutePath());
+        FuelingMordromMod.LOGGER.info("Fake crash report written to {}", reportPath.toAbsolutePath());
 
-        // Automatically open the file
-        if (Desktop.isDesktopSupported()) {
-            Desktop.getDesktop().open(reportPath.toFile());
-        }
+        // Open it in the system's text editor. (java.awt.Desktop never worked: Minecraft runs AWT headless.)
+        net.minecraft.util.Util.getPlatform().openPath(reportPath);
     } catch (IOException e) {
-        System.err.println("❌ Failed to write or open crash report: " + e.getMessage());
+        FuelingMordromMod.LOGGER.warn("Failed to write or open the fake crash report", e);
     }
 }
 

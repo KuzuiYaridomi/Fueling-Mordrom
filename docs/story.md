@@ -92,9 +92,10 @@ night ✅. The order is fixed 📜:
     ❓ The two could be combined (e.g. open with "You are not alone here..." on page 1).
 - ✅ Entering grants the advancement **"Your guiding path"** (*Locate the house*), which
   gives you the **Structure Compass**.
-- ⚠️ The open → countdown → jumpscare → back-to-spawn sequence is canon, but **not hooked
-  up**. `onLecternOpened` (jumpscare 5 s after opening, wake at 10 s) is never called. Right
-  now you just wake after **80 s**.
+- ✅ The lectern appears **5 blocks straight ahead**, its reading side facing you, inside the
+  blindness fog. (It used to land 10 blocks south, out of sight.)
+- ✅ Opening the book: **jumpscare 5 s later, back next to your bed 2 s after that**. If you
+  never open it, you wake after **80 s**.
 
 ### Sleep 4: Nightmare "Mordröm" (`fuelingmordrom:nightmare_mordrom`) 📜 ✅
 - 📜 The final and most dangerous sleep. Not a place to explore but a **confrontation with
@@ -127,9 +128,10 @@ night ✅. The order is fixed 📜:
 
 Each day brings the world closer to the confrontation: **watched → hunted → Mordröm**.
 
-> ⚠️ **Story-breaking gap (code):** days only advance when you sleep or wake, but sleeping is
-> blocked after the Mordröm nightmare, so you get stuck on **Day 1**. No source says how
-> days were meant to advance. **The author needs to decide.**
+> ✅ **How days advance (code default, Dec 2026):** you can't sleep any more, so days pass the
+> slow way. **A new story day starts at each dawn** after you wake from the Mordröm nightmare
+> (a full 20-minute Minecraft day each), with a small "Day N." in chat. ❓ No source says how
+> it was meant to work, so the author can change this (`story/StoryDirector`).
 
 ### Day 1: The Watcher (One Eye) 📜 ✅
 - 📜 The first sign of strange activity. It **watches you**, **appears near you, then
@@ -139,12 +141,12 @@ Each day brings the world closer to the confrontation: **watched → hunted → 
   "What time is it? type it down" · "You can never escape" · "how many hours do you sleep?"
   · "like dreaming eh?"
 
-### Day 2: The Pursuer (Two Eyes, "Zoomer") 📜 ⚠️
+### Day 2: The Pursuer (Two Eyes, "Zoomer") 📜 ✅
 - 📜 (notes 1, current) Openly dangerous. It **tracks or charges you** and **kills on
   contact**. You've gone from being watched to being hunted.
   - *Earlier version (notes 0):* only "a temporary but unsettling presence" near the player.
     It was upgraded to a killer later.
-- Code (blocked by the day gap): it spawns within about 20 blocks, one at a time, for 60 s
+- ✅ Code: it spawns 14–22 blocks away, one at a time, for 60 s
   each. **Look at it and it charges.** On contact: a full-screen **jumpscare**, an instant
   kill (*"You were killed by Zoomer"*), your **inventory is wiped**, then the **game really
   crashes**. A file **`FromHim.txt`** opens from your Downloads folder:
@@ -157,20 +159,21 @@ Each day brings the world closer to the confrontation: **watched → hunted → 
 
   *(The fake crash and the note are code-only.)*
 
-### Day 3: Mordröm 📜 ⚠️
+### Day 3: Mordröm 📜 ✅
 - 📜 The turning point. As the world **approaches sunset**, Mordröm arrives. The central
   entity has entered the world, and it's now a **survival chase**, not a normal fight.
 - 📜 **The day doesn't move on until the encounter is resolved** (notes 1: "held on Day 3
-  until Mordröm is defeated"). This confirms the code's time freeze was intended. It's
-  currently a no-op ⚠️.
+  until Mordröm is defeated"). ✅ Code: once he arrives, **the night stops at midnight**
+  until he's dead (❓ the "freeze at midnight" detail is a code choice).
 - 📜 **The message sequence** (notes 0):
   1. **"He is here. RUN!"**, counting down ✅ (code: 10 s, *"He is here. RUN! [10]…[1]"*)
-  2. then a brief **"..."** ⚠️ missing from the code
-  3. when he **reaches you**: **"Only death."** ⚠️ missing from the code
-- Code (blocked by the day gap): at nightfall Mordröm spawns within about 50 blocks. He's a
+  2. then a brief **"..."** ✅
+  3. when he **reaches you**: **"Only death."** ✅ (big title text, with jumpscare and screen shake)
+- ✅ Code: at **sunset** (time 13000) Mordröm spawns 30–50 blocks away. He's a
   4-block-tall three-eyed boss with a red **"MORDROM" boss bar** and 500 HP. After the
-  countdown, a **4 s cutscene** pulls your camera to him, then he hunts you. Getting within
-  about 3 blocks means a jumpscare and a heavy hit.
+  countdown, a **4 s cutscene** pulls your camera to him, then he hunts you, about as fast as
+  you can sprint. He can't be hurt during the intro. If you get away (or he unloads), he comes
+  back near you 10 s later.
 - 🆚 Notes 1 mention a **limited time window** for the chase. The code has none. Do you
   survive by lasting until the timer runs out, or only by killing him?
 
@@ -178,19 +181,20 @@ Each day brings the world closer to the confrontation: **watched → hunted → 
 - 📜 Death by Mordröm **doesn't count as a normal ending. The day progression resets** so
   the sequence starts again, and you're trapped in a cycle. Why it restarts is unknown.
 - Code: you're kicked with *"Your Death is certain. Your soul has been claimed by him. Now
-  restart."* ⚠️ The reset-to-Day-0 code exists but never triggers.
+  restart."* ✅ When you come back, **the days restart at Day 1** at the next dawn (❓ Day 1, not
+  the whole sleep sequence: the author can change this).
 
 **If you defeat Mordröm: the Morse clue** 📜
 - 📜 Notes 0 give the canonical code:
   `.. --- / -. .-.. .. --. .... - / .. ... / . - . .-. -. .- .-..`
   This reads literally as **"IO NLIGHT IS ETERNAL"**.
-- ⚠️ The code version dropped a letter (`. - .-. -. .- .-..` = "ETRNAL").
+- ✅ The code now uses the canonical version (it used to drop a letter: "ETRNAL").
 - 📜 The notes say its meaning is **deliberately undecided** and should stay an
   unexplained clue until the author picks one. ❓ Best guess: **"NO LIGHT IS ETERNAL"**.
   "LIGHT" is spelled exactly, and the N seems to have slipped off "NO". Another option is
   "NO NIGHT IS ETERNAL".
 
-### Day 4: The Consequence 📜 ⚠️
+### Day 4: The Consequence 📜 ✅
 - 📜 Your fate is decided. If you arrive **without the Free Will**, you're **cast into the
   abyss** with the final message:
   > **"You can never escape the abyss. Now sleep forever"** ✅ (exact match in code)
@@ -199,7 +203,7 @@ Each day brings the world closer to the confrontation: **watched → hunted → 
   inescapable sentence.
 - 📜 **With the Free Will:** the good ending. The final scene isn't established in any
   source. The code has *"You chose to live the life you always wanted."*
-- ⚠️ Neither ending triggers in code ("Mordröm killed" is never recorded).
+- ✅ Both endings trigger at the dawn after Mordröm dies. Each plays once.
 - 📜 **Afterward the world stays changed and unsettling** (notes 1). Not in the code yet.
 - ⚠️ An unused ban system exists in the code (kick on join, *"You failed"*). ❓ Maybe for
   the bad ending.
@@ -224,8 +228,8 @@ Each day brings the world closer to the confrontation: **watched → hunted → 
   points at the chest: *"Chest at [x, y, z] (You are N blocks away from freedom)"*. It can't
   burn and can't go in bundles or shulkers. Picking it up says *"You might be **spared**...
   hopefully."*
-- ⚠️ Code: **can't-drop and survives-death aren't enforced.** The Zoomer's inventory wipe
-  would also delete it. ❓ Should the wipe spare the Free Will?
+- ✅ Code: **it can't be thrown away and it survives death** (given back on respawn). The
+  Zoomer's inventory wipe spares it too.
 
 ---
 
@@ -255,9 +259,11 @@ Each day brings the world closer to the confrontation: **watched → hunted → 
 2. 🆚 Does the Day 3 chase have a **time limit**? Does surviving it count, or must you kill
    Mordröm?
 3. 🆚 Should **One Eye appear in the Whisper nightmare**?
-4. **How do days advance** once you can't sleep? (Real time? In-game days? Story events?)
+4. **How do days advance** once you can't sleep? (The code now uses "each dawn". Keep it?)
 5. Book text: keep the code version, the old "You are not alone here...", or both?
-6. Should the Zoomer's inventory wipe spare the Free Will (since it "survives death")?
+6. The code-default choices made during bug fixing (all marked ❓ above): days advance at
+   dawn, Day 3's night freezes at midnight, death by Mordröm restarts at Day 1, the "Day N."
+   chat line. Keep them?
 
 **Lore still unknown** (the sources' own open lists, plus code leftovers)
 7. **Scribble:** look, purpose, origin.

@@ -4,14 +4,11 @@
   "package": "net.fuelingmordrom.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "FakePlayerMixin",
-    "PlayerEntityMixin"
+    "FreeWillDropMixin"
   ],
   "client": [
-    "CameraMixin",
     "GameRendererMixin",
-    "MinecraftClientMixin",
-    "CameraInvoker"
+    "MinecraftClientMixin"
   ],
   "injectors": {
     "defaultRequire": 1

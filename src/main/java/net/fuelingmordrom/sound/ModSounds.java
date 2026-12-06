@@ -25,7 +25,6 @@ public class ModSounds {
         JUMPSCARE1 = registerSound(JUMPSCARE1_KEY);
         JUMPSCARE2 = registerSound(JUMPSCARE2_KEY);
 
-        System.out.println("Fueling Mordröm: Sounds registered");
     }
 
     private static SoundEvent registerSound(Identifier id) {

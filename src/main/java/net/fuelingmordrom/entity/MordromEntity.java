@@ -1,15 +1,8 @@
 package net.fuelingmordrom.entity;
 
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animatable.manager.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.object.PlayState;
-import software.bernie.geckolib.util.GeckoLibUtil;
-
 import net.fuelingmordrom.effects.EffectsManager;
-import net.fuelingmordrom.sound.ModSounds;
+import net.fuelingmordrom.story.StoryDirector;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -23,28 +16,44 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
+/**
+ * Day 3. Arrives after sunset: "He is here. RUN!" counts down, then "...", then a short cutscene pulls
+ * your view onto him, then the chase. When he reaches you: "Only death." Spawned and tracked by
+ * {@link StoryDirector}.
+ */
 public class MordromEntity extends Monster implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("threeeyes");
 
-    private final ServerBossEvent bossBar = new ServerBossEvent(Component.literal("MORDROM"), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
-    private final Set<UUID> attackedPlayers = new HashSet<>();
-    private final Set<UUID> playersInRange = new HashSet<>();
+    private static final int COUNTDOWN_END = 200;   // 10 s countdown
+    private static final int CUTSCENE_TICKS = 80;   // 4 s cutscene
+    private static final int INTRO_END = COUNTDOWN_END + CUTSCENE_TICKS;
+    private static final double AUDIENCE_RANGE = 100;
+    private static final double REACH_RANGE = 3.0;
+    private static final int REACH_COOLDOWN = 200;  // "Only death." at most every 10 s per player
 
-    private boolean initialized = false;
-    private boolean cutsceneStarted = false;
-    private boolean aiEnabled = false;
+    private final ServerBossEvent bossBar = new ServerBossEvent(Component.literal("MORDROM"), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
+    private final Map<UUID, Integer> lastReached = new HashMap<>();
     private int spawnTicks = 0;
 
     public MordromEntity(EntityType<? extends Monster> entityType, Level world) {
@@ -53,119 +62,80 @@ public class MordromEntity extends Monster implements GeoEntity {
         this.setPersistenceRequired();
     }
 
-@Override
-public boolean killedEntity(ServerLevel world, LivingEntity victim, DamageSource damageSource) {
-    boolean result = super.killedEntity(world, victim, damageSource);
-
-    if (victim instanceof ServerPlayer serverPlayer) {
-        world.getServer().execute(() -> {
-            world.getServer().submit(() -> {
-                if (serverPlayer.connection != null) {
-                    serverPlayer.connection.disconnect(
-                        Component.literal("§cYour Death is certain. Your soul has been claimed by him. Now restart.")
-                    );
-                }
-            });
-        });
-    }
-    return result;
-}
-
-
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2D, true));
-        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true, (target, level) -> !(target instanceof Player player) || !player.isCreative()));
-        this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.1, true));
+        this.goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 64.0f));
         this.goalSelector.addGoal(3, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, false,
+            (target, level) -> !(target instanceof Player player) || !player.isCreative()));
+    }
+
+    private boolean inIntro() {
+        return spawnTicks <= INTRO_END;
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide()) return;
-
+        if (!(level() instanceof ServerLevel level)) return;
         spawnTicks++;
+        bossBar.setProgress(getHealth() / getMaxHealth());
 
-        if (!initialized) {
-            initialized = true;
-            if (level() instanceof ServerLevel serverWorld) {
-                for (ServerPlayer player : serverWorld.players()) {
-                    bossBar.addPlayer(player);
-                }
-            }
+        // Left over from an old session, or no longer hunting anyone: vanish.
+        if (spawnTicks % 20 == 0 && !StoryDirector.isActiveMordrom(getUUID())) {
+            discard();
+            return;
         }
 
-        bossBar.setProgress(this.getHealth() / this.getMaxHealth());
+        List<ServerPlayer> audience = level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(AUDIENCE_RANGE),
+            p -> !p.isSpectator());
 
-        // Countdown phase (first 10 seconds)
-        if (spawnTicks <= 200) {
+        if (spawnTicks <= COUNTDOWN_END) {
+            setNoAi(true);
             if (spawnTicks % 20 == 0) {
-                int secondsLeft = 10 - (spawnTicks / 20);
-                for (Player player : level().players()) {
-                    player.displayClientMessage(Component.literal("§cHe is here. RUN! [" + secondsLeft + "]"), true);
-                }
+                int secondsLeft = 10 - spawnTicks / 20;
+                Component text = secondsLeft > 0
+                    ? Component.literal("He is here. RUN! [" + secondsLeft + "]").withStyle(ChatFormatting.RED)
+                    : Component.literal("...").withStyle(ChatFormatting.DARK_RED);
+                for (ServerPlayer p : audience) p.displayClientMessage(text, true);
             }
-            this.setNoAi(true);
+            if (spawnTicks == COUNTDOWN_END) {
+                for (ServerPlayer p : audience) EffectsManager.cutscene(p, this, CUTSCENE_TICKS);
+            }
             return;
         }
+        if (inIntro()) return; // cutscene: still frozen
 
-        // Cutscene phase (4 seconds)
-        if (spawnTicks == 201 && !cutsceneStarted) {
-            cutsceneStarted = true;
-            EffectsManager.cutsceneTarget = this;
-            EffectsManager.cutsceneTicks = 80;
-        }
-        if (spawnTicks <= 280) {
-            this.setNoAi(true);
-            return;
-        }
+        if (isNoAi()) setNoAi(false);
 
-        // Enable AI after cutscene
-        if (!aiEnabled) {
-            this.setNoAi(false);
-            aiEnabled = true;
-        }
+        // He reaches you: jumpscare, "Only death.", and a heavy hit.
+        for (ServerPlayer player : audience) {
+            if (player.isCreative() || !player.isAlive() || distanceTo(player) > REACH_RANGE + getBbWidth() / 2) continue;
+            Integer last = lastReached.get(player.getUUID());
+            if (last != null && spawnTicks - last < REACH_COOLDOWN) continue;
+            lastReached.put(player.getUUID(), spawnTicks);
 
-        // Jumpscare + Damage Handling
-        AABB hitbox = this.getBoundingBox().inflate(3.0); // Range for jumpscare
-        List<ServerPlayer> playersInHitbox = level().getEntitiesOfClass(ServerPlayer.class, hitbox, p -> !p.isCreative());
-
-        for (Player playerEntity : level().players()) {
-            if (playerEntity instanceof ServerPlayer player) {
-                boolean inRange = playersInHitbox.contains(player);
-
-                if (inRange && !playersInRange.contains(player.getUUID())) {
-                    EffectsManager.triggerJumpscare();
-                    player.playSound(ModSounds.JUMPSCARE2, 1.0f, 1.0f);
-                    playersInRange.add(player.getUUID());
-                } else if (!inRange && playersInRange.contains(player.getUUID())) {
-                    EffectsManager.stopJumpscare();
-                    playersInRange.remove(player.getUUID());
-                }
-            }
-        }
-
-        for (ServerPlayer player : playersInHitbox) {
-            if (!attackedPlayers.contains(player.getUUID())) {
-                attackedPlayers.add(player.getUUID());
-
-                float damage = 14.0F;
-                player.hurtServer(player.level(), damageSources().mobAttack(this), damage);
-            }
-        }
-
-        // Despawn after all non-creative players are dead
-        if (level().players().stream().noneMatch(p -> !p.isCreative() && !p.isSpectator() && p.isAlive())) {
-            this.discard();
+            EffectsManager.jumpscare(player);
+            EffectsManager.shake(player, 40, 0.3f);
+            EffectsManager.title(player, Component.literal("Only death.").withStyle(ChatFormatting.DARK_RED), 5, 40, 20);
+            player.hurtServer(level, damageSources().mobAttack(this), 14.0f);
         }
     }
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        boolean result = super.hurtServer(level, source, amount);
-        if (this.getHealth() <= 0 && source.getEntity() instanceof Player player) {
-            player.displayClientMessage(Component.literal(".. --- / -. .-.. .. --. .... - / .. ... / . - .-. -. .- .-.."), false);
+        if (inIntro()) return false; // can't be cheesed during the countdown and cutscene
+        return super.hurtServer(level, source, amount);
+    }
+
+    @Override
+    public boolean killedEntity(ServerLevel level, LivingEntity victim, DamageSource damageSource) {
+        boolean result = super.killedEntity(level, victim, damageSource);
+        if (victim instanceof ServerPlayer player) {
+            StoryDirector.onKilledByMordrom(player); // the days reset to Day 1 (lore)
+            level.getServer().execute(() -> player.connection.disconnect(
+                Component.literal("Your Death is certain. Your soul has been claimed by him. Now restart.").withStyle(ChatFormatting.RED)));
         }
         return result;
     }
@@ -174,8 +144,22 @@ public boolean killedEntity(ServerLevel world, LivingEntity victim, DamageSource
     public void die(DamageSource source) {
         super.die(source);
         bossBar.removeAllPlayers();
-        EffectsManager.stopJumpscare();
-        playersInRange.clear();
+        if (level() instanceof ServerLevel level) {
+            StoryDirector.onMordromKilled(this, level.getServer());
+        }
+    }
+
+    // The boss bar is shown to whoever can see him, like the Wither's.
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        bossBar.addPlayer(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        bossBar.removePlayer(player);
     }
 
     @Override
@@ -203,10 +187,13 @@ public boolean killedEntity(ServerLevel world, LivingEntity victim, DamageSource
 
     public static AttributeSupplier.Builder createMobAttributes() {
         return PathfinderMob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 500.0)
-                .add(Attributes.ATTACK_DAMAGE, 17.0)
-                .add(Attributes.MOVEMENT_SPEED, 0.35)
-                .add(Attributes.FOLLOW_RANGE, 80.0)
-                .add(Attributes.ATTACK_KNOCKBACK, 2.0);
+            .add(Attributes.MAX_HEALTH, 500.0)
+            .add(Attributes.ATTACK_DAMAGE, 17.0)
+            // About as fast as a sprinting player: a chase you can survive, but not by walking.
+            .add(Attributes.MOVEMENT_SPEED, 0.32)
+            .add(Attributes.STEP_HEIGHT, 1.0)
+            .add(Attributes.FOLLOW_RANGE, 80.0)
+            .add(Attributes.ATTACK_KNOCKBACK, 2.0)
+            .add(Attributes.KNOCKBACK_RESISTANCE, 1.0);
     }
 }

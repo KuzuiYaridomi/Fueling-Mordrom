@@ -1,180 +1,156 @@
-// File: net.fuelingmordrom.world.StructureSpawner.java
-
 package net.fuelingmordrom.world;
 
+import com.mojang.datafixers.util.Pair;
+import net.fuelingmordrom.FuelingMordromMod;
 import net.fuelingmordrom.item.ModItems;
 import net.fuelingmordrom.progression.PlayerProgress;
 import net.fuelingmordrom.progression.ProgressionManager;
+import net.fuelingmordrom.progression.ProgressionState;
 import net.minecraft.ChatFormatting;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-import java.util.concurrent.TimeUnit;
+import org.jetbrains.annotations.Nullable;
 
+/**
+ * Builds the secret birch house in the Flower Forest nearest to the world spawn, once per world, and
+ * keeps one Free Will in its chest for each player who hasn't found theirs.
+ */
 public class StructureSpawner {
 
-    private static boolean spawned = false;
-    public static BlockPos freeWillChestPos = null;
-    public static BlockPos lastStructurePos = null; // <- For compass access
+    /** The Free Will chest, or null if the house couldn't be built. Read by the compasses. */
+    public static @Nullable BlockPos freeWillChestPos = null;
 
-    private static final Identifier STRUCTURE_ID = Identifier.fromNamespaceAndPath("fuelingmordrom", "freewillhouse");
-    private static final Identifier FREEDOM_ADVANCEMENT = Identifier.fromNamespaceAndPath("fuelingmordrom", "freedom_to_exist");
+    private static final Identifier STRUCTURE_ID = FuelingMordromMod.id("freewillhouse");
+    private static final Identifier FREEDOM_ADVANCEMENT = FuelingMordromMod.id("freedom_to_exist");
+    /** Where the chest goes inside the 8x8x6 house template (the template has no chest of its own). */
+    private static final BlockPos CHEST_OFFSET = new BlockPos(4, 1, 4);
+    private static final int SEARCH_RADIUS = 2048;
 
-    public static void trySpawnStructure(MinecraftServer server) {
-        if (spawned) return;
-
-        ServerLevel world = server.overworld();
-        BlockPos structurePos = findFlowerForest(world);
-        if (structurePos == null) return;
-
-        StructureTemplateManager templateManager = world.getStructureManager();
-        System.out.println("Available templates:");
-       for (Identifier id : templateManager.listTemplates().toList()) {
-       System.out.println(" - " + id);
-         }
-         StructureTemplate template = templateManager.get(STRUCTURE_ID).orElse(null);
-         BlockPos chestOffsetInStructure = new BlockPos(4, 1, 4); // Adjust to your .nbt
-
- if (template == null) {
-    System.out.println("Template not found: " + STRUCTURE_ID);
-    return;
- }
-
-       StructurePlaceSettings placementData = new StructurePlaceSettings()
-    .setIgnoreEntities(false)
-    .setMirror(Mirror.NONE)
-    .setRotation(Rotation.NONE)
-    .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING); // was setKeepLiquids(false)
-
-    template.placeInWorld(world, structurePos, structurePos, placementData, world.getRandom(), 2);
- System.out.println("✅ Structure spawned at: " + structurePos);
- lastStructurePos = structurePos;
-
-
-// Delay chest placement by 1 tick to ensure chest block entity is available
-placeChestAndItem(world, structurePos, null); // Place chest and item
-// TickHandler.scheduleFreeWillInjection(world, structurePos.add(4, 1, 4), 200); // Inject item at tick delay
-
-
-
- spawned = true;
+    public static void reset() {
+        freeWillChestPos = null;
     }
 
-    // 🔹 NEW — Called once on server load
+    /** On world load: reuse the saved house, or build it the first time. */
     public static void spawnStructureOnLoad(MinecraftServer server) {
-        ServerLevel world = server.overworld();
-        BlockPos structurePos = findFlowerForest(world);
-        if (structurePos != null) {
-            trySpawnStructure(server);
-        }
-    }
-
-    // 🔹 NEW — Used in mod init to create consistent Free Will item
-    public static ItemStack createFreeWillStack() {
-    ItemStack item = new ItemStack(ModItems.FREE_WILL); // ✅ Use your real custom item
-    CompoundTag tag = new CompoundTag();
-    tag.putBoolean("Unthrowable", true);
-    tag.putBoolean("DeathProof", true);
-    CustomData.set(DataComponents.CUSTOM_DATA, item, tag);
-    return item;
-}
-
-
-    private static BlockPos findFlowerForest(ServerLevel world) {
-    int radius = 1024; // Search radius
-    for (int x = -radius; x <= radius; x += 16) {
-        for (int z = -radius; z <= radius; z += 16) {
-            BlockPos flat = new BlockPos(x, 64, z); // arbitrary Y to query biome
-            if (world.getBiome(flat).unwrapKey().isPresent()) {
-                Identifier id = world.getBiome(flat).unwrapKey().get().identifier();
-                if (id.getPath().equals("flower_forest")) {
-                    // Force Y to 91 for spawning
-                    return new BlockPos(x, 91, z);
-                }
-            }
-        }
-    }
-    return null;
- }
-
-
-    private static void placeChestAndItem(ServerLevel world, BlockPos structurePos, Vec3i size) {
-    BlockPos chestOffsetInStructure = new BlockPos(4, 1, 4); // Adjust this to match your desired chest position
-    BlockPos chestPos = structurePos.offset(chestOffsetInStructure);
-
-    // Place the chest block manually
-    world.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
-    System.out.println("✅ Chest manually placed at: " + chestPos);
-
-    // Delay Free Will item insertion by 2 seconds (40 ticks)
-    // If you do not have a tick handler, insert the item immediately for now:
-    BlockEntity be = world.getBlockEntity(chestPos);
-    if (be instanceof ChestBlockEntity chest) {
-        System.out.println("✅ ChestBlockEntity found at: " + chestPos);
-
-        int playerCount = world.getServer().getPlayerList().getPlayers().size();
-        ItemStack freeWill = createFreeWillStack();
-
-        for (int slot = 0; slot < Math.min(playerCount, chest.getContainerSize()); slot++) {
-            chest.setItem(slot, freeWill.copy());
-            System.out.println("🟩 Injected Free Will item into slot " + slot);
-        }
-
-        chest.setChanged();
-        world.sendBlockUpdated(chestPos, world.getBlockState(chestPos), world.getBlockState(chestPos), 3);
-        freeWillChestPos = chestPos;
-        StructureSpawner.lastStructurePos = chestPos;
-
-        System.out.println("✅ Finished placing Free Will item at: " + chestPos);
-    } else {
-        System.err.println("❌ BlockEntity at chestPos is not a ChestBlockEntity: " + be);
-    }
-}
-    
- public static void checkFreeWillItem(ServerPlayer player) {
-    if (player == null) return;
-
-    PlayerProgress progress = ProgressionManager.get(player);
-    if (progress.hasFoundFreeWill) return; // Already granted
-
-    for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
-        if (stack != null && stack.is(ModItems.FREE_WILL)) {
-            // was "/advancement grant", which silently failed for players without op
-            AdvancementHolder advancement = player.level().getServer().getAdvancements().get(FREEDOM_ADVANCEMENT);
-            if (advancement != null) {
-                for (String criterion : advancement.value().criteria().keySet()) {
-                    player.getAdvancements().award(advancement, criterion);
-                }
-            }
-
-            player.displayClientMessage(Component.literal("You might be ").append(
-                Component.literal("spared").withStyle(ChatFormatting.RED)).append("... hopefully."),
-                false);
-
-            ProgressionManager.markFreeWillObtained(player);
+        ProgressionState state = ProgressionState.get(server);
+        BlockPos saved = state.getFreeWillChestPos();
+        if (saved != null) {
+            freeWillChestPos = saved;
             return;
         }
-    }
-}
 
+        ServerLevel world = server.overworld();
+        BlockPos origin = server.getRespawnData().pos();
+        Pair<BlockPos, Holder<Biome>> found = world.findClosestBiome3d(
+            biome -> biome.is(Biomes.FLOWER_FOREST), origin, SEARCH_RADIUS, 32, 64);
+        if (found == null) {
+            FuelingMordromMod.LOGGER.warn("No Flower Forest within {} blocks of spawn: the Free Will house was not built", SEARCH_RADIUS);
+            return;
+        }
+
+        StructureTemplate template = world.getStructureManager().get(STRUCTURE_ID).orElse(null);
+        if (template == null) {
+            FuelingMordromMod.LOGGER.error("Structure template {} is missing", STRUCTURE_ID);
+            return;
+        }
+
+        // Sit the house on the ground (it used to be forced to y = 91, floating or buried).
+        BlockPos corner = found.getFirst();
+        int centerX = corner.getX() + template.getSize().getX() / 2;
+        int centerZ = corner.getZ() + template.getSize().getZ() / 2;
+        int groundY = world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centerX, centerZ);
+        BlockPos housePos = new BlockPos(corner.getX(), groundY, corner.getZ());
+
+        StructurePlaceSettings settings = new StructurePlaceSettings()
+            .setIgnoreEntities(false)
+            .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
+        template.placeInWorld(world, housePos, housePos, settings, world.getRandom(), 2);
+
+        BlockPos chestPos = housePos.offset(CHEST_OFFSET);
+        world.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
+        if (world.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
+            int papers = Math.max(1, server.getPlayerList().getPlayerCount());
+            for (int slot = 0; slot < papers && slot < chest.getContainerSize(); slot++) {
+                chest.setItem(slot, createFreeWillStack());
+            }
+            chest.setChanged();
+        }
+
+        freeWillChestPos = chestPos;
+        state.setFreeWillChestPos(chestPos);
+        FuelingMordromMod.LOGGER.info("Free Will house built at {}", housePos);
+    }
+
+    /** "One Free Will per player": when someone joins who hasn't found theirs, make sure there's one for them. */
+    public static void restockForPlayer(ServerPlayer joining) {
+        if (freeWillChestPos == null || ProgressionManager.get(joining).hasFoundFreeWill) return;
+        ServerLevel world = joining.level().getServer().overworld();
+        if (!(world.getBlockEntity(freeWillChestPos) instanceof ChestBlockEntity chest)) return;
+
+        int inChest = 0;
+        for (int i = 0; i < chest.getContainerSize(); i++) {
+            if (chest.getItem(i).is(ModItems.FREE_WILL)) inChest += chest.getItem(i).getCount();
+        }
+        int stillNeeded = 0;
+        for (ServerPlayer p : joining.level().getServer().getPlayerList().getPlayers()) {
+            if (!ProgressionManager.get(p).hasFoundFreeWill) stillNeeded++;
+        }
+        for (int i = 0; i < chest.getContainerSize() && inChest < stillNeeded; i++) {
+            if (chest.getItem(i).isEmpty()) {
+                chest.setItem(i, createFreeWillStack());
+                inChest++;
+            }
+        }
+        chest.setChanged();
+    }
+
+    public static ItemStack createFreeWillStack() {
+        ItemStack item = new ItemStack(ModItems.FREE_WILL);
+        CompoundTag tag = new CompoundTag();
+        tag.putBoolean("Unthrowable", true);
+        tag.putBoolean("DeathProof", true);
+        CustomData.set(DataComponents.CUSTOM_DATA, item, tag);
+        return item;
+    }
+
+    /** First time a player holds a Free Will: "Freedom to exist" and a message. */
+    public static void checkFreeWillItem(ServerPlayer player) {
+        PlayerProgress progress = ProgressionManager.get(player);
+        if (progress.hasFoundFreeWill) return;
+
+        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
+            if (stack.is(ModItems.FREE_WILL)) {
+                AdvancementHolder advancement = player.level().getServer().getAdvancements().get(FREEDOM_ADVANCEMENT);
+                if (advancement != null) {
+                    for (String criterion : advancement.value().criteria().keySet()) {
+                        player.getAdvancements().award(advancement, criterion);
+                    }
+                }
+                player.displayClientMessage(Component.literal("You might be ").append(
+                    Component.literal("spared").withStyle(ChatFormatting.RED)).append("... hopefully."), false);
+                progress.hasFoundFreeWill = true;
+                return;
+            }
+        }
+    }
 }

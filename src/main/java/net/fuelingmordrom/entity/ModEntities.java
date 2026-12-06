@@ -22,7 +22,8 @@ public class ModEntities {
         EntityType.Builder.of(TwoEyesEntity::new, MobCategory.MONSTER).sized(0.8f, 2.8f));
 
     public static final EntityType<MordromEntity> MORDROM = register("mordrom",
-        EntityType.Builder.of(MordromEntity::new, MobCategory.MONSTER).sized(0.9f, 4.0f));
+        EntityType.Builder.of(MordromEntity::new, MobCategory.MONSTER).sized(0.9f, 4.0f)
+            .clientTrackingRange(10)); // seen (and his boss bar shown) from ~160 blocks
 
     public static final EntityType<FakeMrKuzuEntity> FAKE_MR_KUZU = register("fake_mr_kuzu",
         EntityType.Builder.of(FakeMrKuzuEntity::new, MobCategory.MISC)
@@ -40,6 +41,5 @@ public class ModEntities {
         FabricDefaultAttributeRegistry.register(TWO_EYES, TwoEyesEntity.createMobAttributes());
         FabricDefaultAttributeRegistry.register(MORDROM, MordromEntity.createMobAttributes());
         FabricDefaultAttributeRegistry.register(FAKE_MR_KUZU, FakeMrKuzuEntity.createMobAttributes());
-        System.out.println("Fueling Mordröm: Registered all custom entities.");
     }
 }

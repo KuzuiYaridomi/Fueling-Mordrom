@@ -68,20 +68,23 @@ gradlew genSources     # decompiled MC sources, for looking up 1.21.11 APIs
 
 ```
 src/main/java/net/fuelingmordrom/
-  FuelingMordromMod.java      main init + per-tick story director (day-based spawns, ending)
-  event/SleepEventHandler     bed -> dream/nightmare sequence, wake-up, lectern, Kuzu join
+  FuelingMordromMod.java      init + event wiring, LOGGER, id(), spawnAt()
+  event/SleepEventHandler     Act 1: bed -> Dream/Whisper/Solution/Mordröm, lectern, wake-up
+  story/StoryDirector         Act 2: day advance (each dawn), One Eye/Two Eyes/Mordröm spawns,
+                              Day 3 hold, death reset, Day 4 endings, Kuzu join, time speed-up
   event/BanEventHandler       kick banned players on join
-  progression/                per-player story state (SavedData in the overworld)
+  progression/                per-player story state + house position (SavedData in the overworld)
   entity/                     Mordrom, OneEye, TwoEyes ("Zoomer"), Scribble, FakeMrKuzu
   item/                       StructureCompassItem, FreeWillItem, ModItems
-  world/StructureSpawner      places the Free Will house + chest in a flower forest
-  effects/EffectsManager      shared state for jumpscare/cutscene/fake crash (singleplayer only)
-  network/FakeCrashPayload    S2C packet type for the fake crash
-  mixin/                      server mixins (FakePlayerMixin, PlayerEntityMixin)
+  world/StructureSpawner      builds the Free Will house once per world, restocks the chest
+  effects/EffectsManager      server side: sends scares to one player (jumpscare, cutscene, shake, crash)
+  network/ScarePayload        the S2C packet behind EffectsManager
+  util/SpawnUtil              safe spawn spots (on ground, not in walls) + yaw helpers
+  mixin/FreeWillDropMixin     Free Will can't be thrown away, survives death
 src/client/java/net/fuelingmordrom/
-  client/                     client init, GeckoLib models + renderers
+  client/                     client init, ClientEffects (receives scares), GeckoLib models + renderers
   hud/                        JumpscareHUD, FakeTabListHud (Fabric HudElementRegistry)
-  mixin/                      Camera (cutscene), GameRenderer (shake), Minecraft (fake crash)
+  mixin/                      GameRenderer (shake + cutscene look), Minecraft (fake crash)
 src/main/resources/
   assets/fuelingmordrom/geckolib/{models,animations}/   GeckoLib 5 asset location
   assets/fuelingmordrom/items/                           1.21.4+ item model definitions
@@ -101,19 +104,29 @@ src/main/resources/
   in the client jar when unsure.
 - GeckoLib models reference short ids (`fuelingmordrom:mordrom`), resolved under
   `geckolib/models|animations/`.
-- `EffectsManager` must **not** get `@Environment(CLIENT)`: server code uses it, and Fabric
-  strips client-only classes on dedicated servers.
+- **Scares go through packets**: server code calls `EffectsManager.jumpscare(player)` etc.
+  Never touch client classes (HUD, camera) from server code. That only worked for the
+  singleplayer host.
+- **Story state goes in `PlayerProgress`** (saved, survives restarts). Static maps are only
+  for short-lived things, and must be cleared in a `reset()` called on `SERVER_STARTING`,
+  because singleplayer keeps statics between worlds.
+- Timers count **ticks**, never frames (client timers tick in `ClientEffects.tick`).
+- Mob speed: the movement-speed attribute is roughly squared in practice. Anything above about
+  0.4 overshoots path nodes and runs in circles (the old Zoomer bug). For fast charges, set the
+  velocity directly (see `TwoEyesEntity`).
 - Mixin targets are plain strings: when Minecraft updates, re-check them against
   `genSources`. With `defaultRequire: 1` a missed target crashes on startup.
 
 ## 🧭 Current status
 - ✅ Port to 1.21.11 done. Builds, the headless server boots, the client reaches the title
   screen.
-- ⏳ Not yet play-tested end to end in game.
-- 🟡 **Lore gathering.** Notes 0 (first chat) and notes 1 are merged. Put any new source in
-  `docs/sources/` and merge it into `docs/story.md`.
-- ⏳ After the lore is complete: answer the 🆚 questions in story.md, then **bug fixing**
-  (see [known-issues.md](docs/known-issues.md)). Biggest item: days can't advance past Day 1.
+- ✅ **Bug-fixing pass done** (Dec 2026): story progression, lectern, all entity AI, endings,
+  Free Will rules, multiplayer-safe scares. What's left is in
+  [known-issues.md](docs/known-issues.md).
+- ⏳ **Not yet play-tested end to end in game.** That's the next step.
+- ⏳ Entity models will be replaced with new Blockbench/GeckoLib models.
+- 🧭 Open author decisions: the 🆚 and ❓ items in story.md (chase timer, code-default
+  choices from bug fixing).
 
 ## Git
 History starts at the original 1.20.1 snapshot (`3bb4eab`). `run/`, `build/` and `.gradle/`
