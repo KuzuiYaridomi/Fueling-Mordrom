@@ -18,12 +18,17 @@ the intended behaviour
   `PlayerProgress.mordromKilled` are never set to `true` (nothing calls
   `markMordromKilled`, and `MordromEntity.die` doesn't set it). 📜 Day 3 should hold until
   Mordröm is defeated, then Day 4 decides the ending based on the Free Will.
-- 🟠 **Death reset never triggers.** `killedByMordrom` is never set to `true`, so the
-  "reset to Day 0" loop in `resetDayCycle` is dead code.
+- 🟠 📜 **Death reset never triggers.** `killedByMordrom` is never set to `true`, so the
+  "reset to Day 0" loop in `resetDayCycle` is dead code. The lore confirms that death by
+  Mordröm should reset the day progression (a trapped cycle).
+- 🟠 📜 **Mordröm messages missing.** After the "He is here. RUN!" countdown the lore has a
+  brief **"..."**, then **"Only death."** when he reaches you. Neither is in the code.
+- 🟡 📜 **Morse typo.** `MordromEntity` has `. - .-. -. .- .-..` (ETRNAL). The canonical code
+  from the lore is `. - . .-. -. .- .-..` (ETERNAL).
 - 🟠 **Ban system is never used.** Nothing calls `setBanned`.
 - 🟠 📜 **Lectern trigger not wired.** `SleepEventHandler.onLecternOpened` (early wake +
-  jumpscare) is never called. The lore confirms that opening the book should end the
-  Solution nightmare after a short delay.
+  jumpscare) is never called. The lore confirms the sequence: open the book → brief
+  countdown → jumpscare → back to your ordinary spawn point.
 - 🟠 📜 **Day 3 time-freeze does nothing.** `world.setDayTime(world.getDayTime())` is a no-op.
   The lore confirms the day should be held on Day 3 until Mordröm is defeated.
 - 🟠 📜 **No chase time window.** The lore says the Mordröm chase has a limited time window.
@@ -47,8 +52,9 @@ the intended behaviour
   flag that nothing reads.
 - 🟡 **Unused assets:** sounds `cutscene` and `jumpscare1`, texture `gui/scribblesplash.png`,
   and `EffectsManager.startShake`.
-- 🟡 **Free Will "undroppable" isn't enforced.** The old `onDroppedByPlayer` was never a
-  real hook and was removed during the port.
+- 🟠 📜 **Free Will protection isn't enforced.** The lore says it can't be thrown away and
+  **survives death**. The code does neither (the old `onDroppedByPlayer` was never a real
+  hook and was removed during the port), and the Zoomer's inventory wipe deletes it too.
 
 ## Code quality
 - 🟡 Leftover debug `System.out.println`s everywhere (use a logger).
