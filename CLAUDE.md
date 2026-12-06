@@ -10,8 +10,23 @@ Details live in `docs/`.
 
 | Doc | What's in it |
 |---|---|
-| [docs/story.md](docs/story.md) | The full story, act by act: dreams, days, entities, endings, open questions |
+| [docs/story.md](docs/story.md) | **The canon story**, act by act: lore notes merged with what the code does, plus open questions |
 | [docs/known-issues.md](docs/known-issues.md) | Bugs and story gaps waiting to be fixed |
+| [docs/sources/](docs/sources/) | Raw lore from the author's old chats (`lore-chatgpt-1.txt`). Read-only reference: never edit it, merge it into story.md instead |
+
+## 📖 The story in brief
+Sleep drives everything. Each sleep goes one step deeper: **Dream → Nightmare: Whisper →
+Nightmare: Solution** (a book on a lectern; opening it ends the nightmare) **→ Nightmare:
+Mordröm**. Then the days escalate: **Day 1** One Eye watches → **Day 2** Two Eyes hunts and
+kills on contact → **Day 3** Mordröm after sunset, a survival chase, and the day is held until
+he's defeated. A **Fake Mr. Kuzu** player appears after the Mordröm nightmare. The only way
+out is the **Free Will** paper, hidden in a birch house in a Flower Forest (the compass
+leads there, advancement "Freedom to exist"). **Day 4:** without it you're sent into the
+abyss (bad ending); with it you get the good ending. The world never returns to normal.
+
+**Lore rule:** the author's notes (📜 in story.md) are canon. Code-only details are not canon
+yet. Never invent backstory: unknowns stay marked ❓ until the author answers. Where lore and
+code disagree (🆚), ask the author before changing either.
 
 **Doc rules**
 - When a section here (or any doc) gets big, **split it into its own file under `docs/`**
@@ -92,9 +107,11 @@ src/main/resources/
 - ✅ Port to 1.21.11 done. Builds, the headless server boots, the client reaches the title
   screen.
 - ⏳ Not yet play-tested end to end in game.
-- ⏳ Next phase: **bug fixing** (see [known-issues.md](docs/known-issues.md)). Biggest item:
-  days can't advance past Day 1.
-- ⏳ Author is recovering the original story from old chats. Merge it into `docs/story.md`.
+- 🟡 **Lore gathering in progress.** Source 1 (ChatGPT lore notes) is merged. A second
+  summary is coming. Put each new source in `docs/sources/` and merge it into
+  `docs/story.md`.
+- ⏳ After the lore is complete: answer the 🆚 questions in story.md, then **bug fixing**
+  (see [known-issues.md](docs/known-issues.md)). Biggest item: days can't advance past Day 1.
 
 ## Git
 History starts at the original 1.20.1 snapshot (`3bb4eab`). `run/`, `build/` and `.gradle/`

@@ -1,0 +1,212 @@
+FUELING MORDRÖM
+Lore & World Guide
+A compilation of the story details currently recoverable from past conversations
+
+NOTE ON COMPLETENESS
+This document is intended to preserve the lore the creator has previously described, not to invent missing canon. Some details from older conversations are no longer available in the retrieved history. Those gaps are identified honestly rather than filled with guesses. In particular, the Scribble entity is named by the creator, but its description and role could not be recovered from the available conversation history.
+
+============================================================
+1. THE PREMISE
+============================================================
+
+Fueling Mordröm is a psychological-horror story set within a Minecraft world. What begins as an unsettling sequence of dreams and strange encounters gradually becomes a nightmare that intrudes on the player's world.
+
+Sleep is central to the experience. Each time the player sleeps, the story advances through a sequence of increasingly disturbing dreams and nightmares. The player is not simply exploring separate dream locations: the encounters form a progression, and the world becomes increasingly hostile as the player gets closer to Mordröm.
+
+The experience has both a good and a bad ending. The player has a hidden chance to find a way out, but that chance is easy to miss. Even after the main nightmare, the world does not simply return to normal.
+
+============================================================
+2. THE NIGHTMARE SEQUENCE
+============================================================
+
+The remembered sequence is:
+
+    Dream
+    Nightmare: Whisper
+    Nightmare: Solution
+    Nightmare: Mordröm
+
+DREAM
+The Dream is the opening stage of the sequence. It establishes the transition from ordinary sleep into the strange dream-world events that follow.
+
+NIGHTMARE: WHISPER
+Whisper is the next nightmare in the progression. It is associated with the earlier, more mysterious stage of the horror and with the presence of the watching entity OneEye.
+
+NIGHTMARE: SOLUTION
+Solution is a later nightmare and contains a mysterious book placed on a lectern. The book is an important turning point. Opening it has consequences: the nightmare ends and the player is sent back, with a remembered version of the sequence involving a short delay before being returned. The book is not just ordinary scenery; interacting with it changes what happens next.
+
+NIGHTMARE: MORDRÖM
+This is the final major nightmare in the remembered sequence. It leads into the confrontation with Mordröm, the central antagonist. The encounter is framed as a chase and a desperate attempt to survive. A countdown and a short, dramatic cutscene were part of the described sequence. The remembered version included a limited time window for the chase.
+
+The exact meaning of the names Whisper and Solution, and the deeper reason the player experiences these nightmares, were not preserved in the available history.
+
+============================================================
+3. THE STORY'S ENTITIES
+============================================================
+
+ONEEYE
+OneEye is an unsettling watcher associated with the first day of the escalating events. Its role is to observe the player and create the feeling that the player is being watched. It can appear and then disappear, making its presence feel uncertain and unnerving.
+
+Remembered role:
+- Associated with Day 1.
+- Watches the player.
+- Can disappear after appearing.
+- Represents the first clear sign that something is wrong.
+
+TWОEYES
+TwoEyes is a more openly dangerous presence associated with Day 2. Unlike OneEye, it does not merely watch. It pursues the player aggressively, and being caught by it is fatal.
+
+Remembered role:
+- Associated with Day 2.
+- Tracks or charges toward the player.
+- Is a direct physical threat.
+- Kills the player on contact.
+
+MORDRÖM
+Mordröm is the main antagonist and the focus of the final major confrontation. It appears in connection with Day 3, after sunset, and becomes the central threat the player must face.
+
+Remembered role:
+- The primary antagonist of Fueling Mordröm.
+- Appears during the Day 3 events.
+- Pursues the player in the final nightmare sequence.
+- The confrontation is a survival chase rather than a normal encounter.
+- The Day 3 progression remains stuck around this confrontation until Mordröm is defeated.
+- The player's fate after the encounter affects the later outcome of the story.
+
+The exact origin, nature, motives, and identity of Mordröm were not retained in the accessible history. This document therefore does not assign it an invented backstory.
+
+FAKE MR. KUZU
+Fake Mr. Kuzu is an unsettling fake-player encounter connected to the events after the Mordröm nightmare. The use of a familiar player-like identity makes the encounter feel deceptive and disturbing.
+
+Remembered role:
+- Appears after the Mordröm nightmare in the remembered sequence.
+- Takes the form of a fake version of Mr. Kuzu.
+- Functions as a manipulation or deception element.
+- Is distinct from the main antagonist, Mordröm.
+
+SCRIBBLE
+The creator specifically asked for the Scribble entity to be included in this lore guide. However, the earlier description of Scribble could not be recovered from the conversation history available for this compilation.
+
+Confirmed from the available record:
+- An entity named Scribble exists in the project's lore.
+
+Not currently recoverable:
+- Its appearance or design.
+- When or where it appears.
+- Whether it is hostile, passive, or helpful.
+- Its relationship to OneEye, TwoEyes, Mordröm, or Fake Mr. Kuzu.
+- Its story purpose or any special abilities.
+
+No additional traits have been assigned here, to avoid accidentally turning guesses into canon.
+
+============================================================
+4. THE DAY-BY-DAY ESCALATION
+============================================================
+
+The story also has a day-based progression that makes the ordinary world increasingly dangerous.
+
+DAY 1 — THE WATCHER
+OneEye is associated with the first day. Its presence introduces the idea that the player is being observed. The danger is initially more about unease and the sense that something is following the player's activity.
+
+DAY 2 — THE PURSUER
+TwoEyes becomes the more direct threat. It actively tracks the player and can kill them if it catches them. The horror has moved from being watched to being hunted.
+
+DAY 3 — MORDRÖM
+Mordröm becomes the central threat. It appears after sunset and the player is drawn into the final confrontation. The day is held at this stage until Mordröm is defeated.
+
+AFTER THE MORDRÖM ENCOUNTER
+The aftermath is not a clean return to normal. The remembered story includes the fake Mr. Kuzu encounter and a later consequence that depends on whether the player found the hidden means of survival.
+
+The precise relationship between every numbered day and every dream dimension was not fully preserved. The day/entity associations above are the ones explicitly retained in the available history.
+
+============================================================
+5. THE MYSTERIOUS BOOK
+============================================================
+
+The book appears in Nightmare: Solution, placed on a lectern.
+
+It is a major story object because opening it changes the course of the nightmare. The remembered sequence describes the nightmare ending after the book is opened, followed by the player being returned after a short delay.
+
+The book's title, exact contents, author, origin, and deeper meaning were not preserved in the available history. It should therefore be treated as an important unexplained object rather than given an invented explanation.
+
+============================================================
+6. FREE WILL — THE HIDDEN CHANCE
+============================================================
+
+FREE WILL
+Free Will is represented by a special paper item hidden inside a secret house. It is described as the player's only chance to survive.
+
+The item is not merely a collectible. Finding it is tied to the possibility of reaching the good ending. It represents the player's opportunity to escape the fate that awaits them if they continue without it.
+
+The remembered description associated with it is:
+
+    "The player's only chance to survive."
+
+THE SECRET HOUSE
+The house is a hidden birch house located somewhere in a Flower Forest. It contains the chest holding the Free Will paper.
+
+The house is meant to be discovered rather than presented as an obvious destination. A compass guides the player toward it.
+
+THE COMPASS
+The special compass is a guide to the hidden house and the Free Will item. Its narrative purpose is to point the player toward the secret that may allow them to survive.
+
+FREEDOM TO EXIST
+Finding Free Will is associated with an advancement titled "Freedom to exist." The title reinforces the idea that the player has found a way to claim a chance at survival or escape.
+
+The exact wording of every message, the full history of the paper, and who placed it in the house were not preserved.
+
+============================================================
+7. THE ENDINGS
+============================================================
+
+THE GOOD ENDING
+The good ending is tied to finding Free Will in the secret Flower Forest house. The item is the player's hidden chance to survive. Finding it changes the player's prospects and allows the story to reach its good-ending path.
+
+The advancement "Freedom to exist" is associated with this discovery.
+
+THE BAD ENDING
+If the player reaches the later consequence without finding Free Will, the remembered story sends them into the abyss on Day 4. This is the bad-ending path.
+
+The distinction between the endings is therefore tied to whether the player discovered the hidden chance to survive before the final consequence.
+
+THE WORLD AFTERWARD
+The world does not simply become normal again after the Mordröm events. The post-nightmare world remains changed and unsettling. The remembered description specifically emphasized that things never return to how they were before.
+
+============================================================
+8. IMPORTANT STORY OBJECTS AND THEIR MEANINGS
+============================================================
+
+- THE BOOK: A mysterious object in Nightmare: Solution. Opening it triggers a major change in the nightmare and returns the player from it.
+- FREE WILL PAPER: A hidden item described as the player's only chance to survive. It is tied to the good ending.
+- THE SECRET BIRCH HOUSE: A hidden location in a Flower Forest containing the Free Will paper.
+- THE COMPASS: Guides the player toward the secret house and the possible way out.
+- THE LECTERN: The place where the mysterious book is found in Nightmare: Solution.
+- "FREEDOM TO EXIST": The advancement associated with finding Free Will; it marks the discovery of the player's chance to survive.
+
+============================================================
+9. WHAT IS STILL UNKNOWN
+============================================================
+
+The following details were not available in the conversation history retrieved for this document. They are deliberately left open rather than invented:
+
+- Scribble's appearance, behavior, and role.
+- Mordröm's origin and true nature.
+- Why the player begins experiencing the dreams.
+- What Whisper is whispering, or who/what it represents.
+- What the Solution book contains and why opening it matters.
+- Whether the entities are connected, and if so, how.
+- The deeper identity and purpose of Fake Mr. Kuzu.
+- Who created or hid the Free Will paper.
+- Why the secret house is in a Flower Forest.
+- The full events and exact sequence of the good and bad endings.
+- Any dialogue, notes, recordings, symbols, or other lore not present in the accessible history.
+
+============================================================
+10. CANON ACCURACY
+============================================================
+
+This is a lore-only compilation. It intentionally excludes code, mod architecture, entity AI implementation, spawning systems, file names, registry details, and other development information.
+
+Details described as "remembered" or "confirmed" are supported by the conversation history currently available. Missing details are marked as unknown. No new explanation or backstory has been added as though it were established canon.
+
+The document can be expanded once the creator's original Scribble description and any missing story narration are available again.
