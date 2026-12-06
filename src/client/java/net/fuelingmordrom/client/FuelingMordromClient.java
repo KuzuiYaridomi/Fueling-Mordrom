@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fuelingmordrom.FuelingMordromMod;
@@ -19,6 +18,7 @@ import net.fuelingmordrom.hud.FakeTabListHud;
 import net.fuelingmordrom.hud.JumpscareHUD;
 import net.fuelingmordrom.network.ScarePayload;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
+import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 
@@ -27,11 +27,11 @@ public class FuelingMordromClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         // GeckoLib 5 initialises itself; GeckoLib.initialize() no longer exists.
-        EntityRendererRegistry.register(ModEntities.FAKE_MR_KUZU, FakeMrKuzuRenderer::new);
-        EntityRendererRegistry.register(ModEntities.TWO_EYES, TwoEyesRenderer::new);
-        EntityRendererRegistry.register(ModEntities.MORDROM, MordromRenderer::new);
-        EntityRendererRegistry.register(ModEntities.ONE_EYE, OneEyeRenderer::new);
-        EntityRendererRegistry.register(ModEntities.SCRIBBLE, ScribbleRenderer::new);
+        EntityRenderers.register(ModEntities.FAKE_MR_KUZU, FakeMrKuzuRenderer::new);
+        EntityRenderers.register(ModEntities.TWO_EYES, TwoEyesRenderer::new);
+        EntityRenderers.register(ModEntities.MORDROM, MordromRenderer::new);
+        EntityRenderers.register(ModEntities.ONE_EYE, OneEyeRenderer::new);
+        EntityRenderers.register(ModEntities.SCRIBBLE, ScribbleRenderer::new);
 
         // Scares sent by the server: jumpscare, cutscene, shake, fake crash.
         ClientPlayNetworking.registerGlobalReceiver(ScarePayload.TYPE, (payload, context) -> ClientEffects.handle(payload));

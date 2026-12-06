@@ -70,6 +70,7 @@ java {
 
 tasks.withType(JavaCompile).configureEach {
     it.options.release = 21
+    it.options.compilerArgs += ["-Xlint:all", "-Xlint:-processing", "-Xlint:-serial", "-Xlint:-this-escape"]
 }
 
 publishing {
