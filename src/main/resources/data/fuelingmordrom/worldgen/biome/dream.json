@@ -1,0 +1,36 @@
+{
+  "category": "plains",
+  "temperature": 0.8,
+  "downfall": 0,
+  "has_precipitation": false,
+  "effects": {
+    "sky_color": 12000000,
+    "fog_color": 14671306,
+    "water_color": 6679743,
+    "water_fog_color": 329011,
+    "grass_color": 7844713,
+    "foliage_color": 5636144,
+    "ambient_sound": "minecraft:music_disc.cat"
+  },
+  "spawners": {
+    "creature": []
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [
+      "minecraft:flower_forest_flowers"
+    ],
+    [
+      "minecraft:patch_grass_plain"
+    ],
+    [
+      "minecraft:patch_sugar_cane"
+    ],
+    [
+      "minecraft:patch_pumpkin"
+    ]
+  ]
+}
+
+  

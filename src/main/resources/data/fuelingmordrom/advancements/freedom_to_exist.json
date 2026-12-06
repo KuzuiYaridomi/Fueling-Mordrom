@@ -1,0 +1,36 @@
+{
+  "display": {
+    "icon": {
+      "item": "fuelingmordrom:free_will"
+    },
+    "title": {
+      "text": "Freedom to exist"
+    },
+    "description": {
+      "text": "your only chance to survive"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "free_will_obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "fuelingmordrom:free_will"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "free_will_obtained"
+    ]
+  ]
+}

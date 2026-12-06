@@ -1,0 +1,18 @@
+{
+  "category": "none",
+  "temperature": 0.8,
+  "downfall": 2,
+  "has_precipitation": true,
+  "effects": {
+    "sky_color": 0,
+    "fog_color": 0,
+    "water_color": 0,
+    "water_fog_color": 0,
+    "foliage_color": 0,
+    "ambient_sound": "fuelingmordrom:whisper"
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": []
+}

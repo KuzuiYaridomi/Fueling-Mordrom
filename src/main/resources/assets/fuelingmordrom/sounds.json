@@ -1,0 +1,57 @@
+{
+  "whisper": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "fuelingmordrom:whisper",
+        "stream": true,
+        "subtitle": "subtitles.fuelingmordrom.whisper",
+        "volume": 2.0
+      }
+    ]
+  },
+  "cutscene": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "fuelingmordrom:cutscene",
+        "stream": true,
+        "subtitle": "subtitles.fuelingmordrom.cutscene",
+        "volume": 7.0
+      }
+    ]
+  },
+  "distorted": {
+    "category": "voice",
+    "sounds": [
+      {
+        "name": "fuelingmordrom:distorted",
+        "stream": true,
+        "subtitle": "subtitles.fuelingmordrom.distorted",
+        "volume": 5.0
+      }
+    ]
+  },
+  "jumpscare1": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "fuelingmordrom:jumpscare1",
+        "stream": false,
+        "subtitle": "subtitles.fuelingmordrom.jumpscare1",
+        "volume": 5.0
+      }
+    ]
+  },
+  "jumpscare2": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "fuelingmordrom:jumpscare2",
+        "stream": false,
+        "subtitle": "subtitles.fuelingmordrom.jumpscare2",
+        "volume": 2.0
+      }
+    ]
+  }
+}

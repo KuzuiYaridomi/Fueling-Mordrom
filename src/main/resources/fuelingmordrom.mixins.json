@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.fuelingmordrom.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "FakePlayerMixin",
+    "PlayerEntityMixin"
+  ],
+  "client": [
+    "CameraMixin",
+    "GameRendererMixin",
+    "InGameHudMixin",
+    "MinecraftClientMixin",
+    "CameraInvoker",
+    "GameOverMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
+
+  

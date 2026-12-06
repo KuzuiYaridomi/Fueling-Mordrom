@@ -1,0 +1,17 @@
+{
+  "type": "fuelingmordrom:mordrom_type",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "fuelingmordrom:nightmare_mordrom",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "height": 1,
+          "block": "minecraft:black_glazed_terracotta"
+        }
+      ]
+    }
+  }
+}

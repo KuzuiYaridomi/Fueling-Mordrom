@@ -1,0 +1,16 @@
+{
+  "name": "fuelingmordrom:freewillhouse/start_pool",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "fuelingmordrom:freewillhouse",  
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      },
+      "weight": 1
+    }
+  ]
+}
+
