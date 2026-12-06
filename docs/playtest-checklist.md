@@ -8,9 +8,12 @@ day. Use `/time add`, not `/time set`: `set` moves the clock backwards. Check th
 (`run/logs/latest.log`) for errors after each section.
 
 ## 0. World start
-- [ ] Log says `Free Will house built at …` (no "No Flower Forest" warning).
-- [ ] `/tp` to that position: a birch house sitting on the ground with a chest holding **1 Free Will**.
-- [ ] A vanilla compass points at the chest.
+- [ ] Log says `Free Will tree house built at … (17 chests)` (no "No Flower Forest" warning).
+- [ ] `/tp` to that position: the birch tree house sits on the ground (no floating roots on a
+      slope), with no chopped trees poking through it.
+- [ ] Climb the spiral stairs into the cabin, then the ladder and trapdoor into the attic.
+- [ ] Open chests: most are decoys (paper, junk, empty). **Exactly one** has the Free Will.
+- [ ] A vanilla compass points at the house.
 - [ ] The day/night cycle runs noticeably fast (about 2.25×).
 
 ## 1. The sleeps (sleep in a bed at night 4 times; `/time set night` is fine here)
@@ -44,7 +47,7 @@ day. Use `/time add`, not `/time set`: `set` moves the clock backwards. Check th
 - [ ] Restart. The Free Will is still yours if you had it. Otherwise inventory is empty.
 
 ## 4. Free Will (do this before Day 4)
-- [ ] Holding the compass shows the distance to the chest.
+- [ ] Holding the compass shows the distance to the house, never the chest's coordinates.
 - [ ] Take the Free Will: "Freedom to exist" advancement + *"You might be spared..."*.
 - [ ] Press Q or throw it out of the inventory: it **comes back**. Die (`/kill`): it's
       **back after respawn**.

@@ -23,17 +23,14 @@ public class CompassUtils {
         showSubtitleNow(player, chestPos);
     }
 
-    public static void showSubtitleNow(ServerPlayer player, BlockPos chestPos) {
-        if (chestPos == null) return;
+    /** Shows how far the house is. Never the chest itself: finding the right one is the point. */
+    public static void showSubtitleNow(ServerPlayer player, BlockPos housePos) {
+        if (housePos == null) return;
 
-        BlockPos playerPos = player.blockPosition();
-        int dx = chestPos.getX() - playerPos.getX();
-        int dy = chestPos.getY() - playerPos.getY();
-        int dz = chestPos.getZ() - playerPos.getZ();
-
-        double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        String subtitle = String.format("Chest at [%d, %d, %d] (You are %.0f blocks away from freedom)",
-                chestPos.getX(), chestPos.getY(), chestPos.getZ(), distance);
+        double distance = Math.sqrt(player.blockPosition().distSqr(housePos));
+        String subtitle = distance < 12
+            ? "Your freedom is here... somewhere."
+            : String.format("You are %.0f blocks away from freedom", distance);
 
         player.displayClientMessage(Component.literal(subtitle), true);
     }

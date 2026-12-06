@@ -48,6 +48,7 @@ loom {
             inherit server
             name "Game Test"
             vmArg "-Dfabric-api.gametest"
+            vmArg "-Dfuelingmordrom.houseAtSpawn=true" // flat world: build the Free Will house at spawn
             runDir "build/gametest"
         }
     }

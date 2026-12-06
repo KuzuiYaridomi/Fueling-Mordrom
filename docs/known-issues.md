@@ -33,8 +33,9 @@ Severity: 🔴 breaks the story · 🟠 wrong behaviour · 🟡 cleanup · 🧭 
   tunnels or under low ceilings. Revisit once the new model sets his real size.
 - 🟠 **Peaceful difficulty:** mob damage is 0, so Mordröm's hits do nothing. The Zoomer still
   kills (it falls back to `kill()`).
-- 🟡 **Old 1.20.1 worlds may get a second Free Will house.** Old saves don't store where the
-  first one was built.
+- 🟡 **Old worlds keep their old house.** The tree house is only built in worlds that don't
+  have a saved house yet (old 1.20.1 saves may get a second one, since they never saved it).
+  Test the tree house in a new world.
 - 🟡 **The jumpscare image is drawn at 256×256 in the middle of the screen**, not full screen.
 
 ## Assets

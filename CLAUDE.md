@@ -63,6 +63,7 @@ gradlew build          # compile + jar -> build/libs/
 gradlew runClient      # play in dev (run/ folder; old 1.20.1 saves in run/saves are untouched)
 gradlew runGametest    # headless smoke test: boots a server, loads datapack + dimensions, exits
 gradlew genSources     # decompiled MC sources, for looking up 1.21.11 APIs
+python tools/build_freewill_house.py [--preview]   # regenerate the Free Will tree house .nbt
 ```
 
 ## 🗂️ Code map
@@ -77,7 +78,8 @@ src/main/java/net/fuelingmordrom/
   progression/                per-player story state + house position (SavedData in the overworld)
   entity/                     Mordrom, OneEye, TwoEyes ("Zoomer"), Scribble, FakeMrKuzu
   item/                       StructureCompassItem, FreeWillItem, ModItems
-  world/StructureSpawner      builds the Free Will house once per world, restocks the chest
+  world/StructureSpawner      builds the tree house once per world, hides the Free Will in a random
+                              chest, fills decoys, restocks; -Dfuelingmordrom.houseAtSpawn for flat test worlds
   effects/EffectsManager      server side: sends scares to one player (jumpscare, cutscene, shake, crash)
   network/ScarePayload        the S2C packet behind EffectsManager
   util/SpawnUtil              safe spawn spots (on ground, not in walls) + yaw helpers
@@ -86,6 +88,7 @@ src/client/java/net/fuelingmordrom/
   client/                     client init, ClientEffects (receives scares), GeckoLib models + renderers
   hud/                        JumpscareHUD, FakeTabListHud (Fabric HudElementRegistry)
   mixin/                      GameRenderer (shake + cutscene look), Minecraft (fake crash)
+tools/build_freewill_house.py  generates data/fuelingmordrom/structure/freewillhouse.nbt (edit this, not the .nbt)
 src/main/resources/
   assets/fuelingmordrom/geckolib/{models,animations}/   GeckoLib 5 asset location
   assets/fuelingmordrom/items/                           1.21.4+ item model definitions

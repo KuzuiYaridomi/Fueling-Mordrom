@@ -26,6 +26,7 @@ public class ProgressionState extends SavedData {
 
     private final Map<UUID, PlayerProgress> playerProgress = new HashMap<>();
     private @Nullable BlockPos freeWillChestPos = null;
+    private @Nullable BlockPos freeWillHousePos = null;
 
     /** Progress is stored once, in the overworld, no matter which dimension a player is in. */
     public static ProgressionState get(MinecraftServer server) {
@@ -55,6 +56,15 @@ public class ProgressionState extends SavedData {
         setDirty();
     }
 
+    public @Nullable BlockPos getFreeWillHousePos() {
+        return freeWillHousePos;
+    }
+
+    public void setFreeWillHousePos(@Nullable BlockPos pos) {
+        freeWillHousePos = pos;
+        setDirty();
+    }
+
     private CompoundTag save() {
         CompoundTag nbt = new CompoundTag();
         ListTag playerList = new ListTag();
@@ -66,6 +76,7 @@ public class ProgressionState extends SavedData {
         }
         nbt.put("PlayerProgress", playerList);
         if (freeWillChestPos != null) nbt.putLong("FreeWillChestPos", freeWillChestPos.asLong());
+        if (freeWillHousePos != null) nbt.putLong("FreeWillHousePos", freeWillHousePos.asLong());
         return nbt;
     }
 
@@ -82,5 +93,6 @@ public class ProgressionState extends SavedData {
             });
         }
         nbt.getLong("FreeWillChestPos").ifPresent(l -> freeWillChestPos = BlockPos.of(l));
+        nbt.getLong("FreeWillHousePos").ifPresent(l -> freeWillHousePos = BlockPos.of(l));
     }
 }

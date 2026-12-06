@@ -32,7 +32,7 @@ public class StructureCompassItem extends CompassItem {
     @Override
     @SuppressWarnings("deprecation")
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-        BlockPos pos = StructureSpawner.freeWillChestPos;
+        BlockPos pos = StructureSpawner.compassTarget();
 
         if (pos != null) {
             tooltip.accept(Component.literal("Leads to the house at: ").withStyle(ChatFormatting.GRAY));
@@ -47,7 +47,7 @@ public class StructureCompassItem extends CompassItem {
     public InteractionResult use(Level world, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player instanceof ServerPlayer serverPlayer) {
-            BlockPos target = StructureSpawner.freeWillChestPos;
+            BlockPos target = StructureSpawner.compassTarget();
 
             if (target == null) {
                 serverPlayer.displayClientMessage(Component.literal("Structure not found yet.").withStyle(ChatFormatting.RED), false);

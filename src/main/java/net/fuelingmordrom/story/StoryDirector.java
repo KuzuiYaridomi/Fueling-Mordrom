@@ -245,9 +245,9 @@ public final class StoryDirector {
         player.displayClientMessage(Component.literal("Day 1.").withStyle(ChatFormatting.DARK_GRAY), false);
     }
 
-    /** Vanilla compasses point at the Free Will chest too. */
+    /** Vanilla compasses point at the Free Will house too. */
     private static void syncCompasses(MinecraftServer server) {
-        BlockPos chest = StructureSpawner.freeWillChestPos;
+        BlockPos chest = StructureSpawner.compassTarget();
         if (chest == null) return;
         LodestoneTracker target = new LodestoneTracker(Optional.of(GlobalPos.of(Level.OVERWORLD, chest)), false);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {

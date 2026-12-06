@@ -65,7 +65,7 @@ public class FuelingMordromMod implements ModInitializer {
                 StructureSpawner.checkFreeWillItem(player);
                 if (player.getMainHandItem().getItem() instanceof StructureCompassItem
                     || player.getOffhandItem().getItem() instanceof StructureCompassItem) {
-                    CompassUtils.tickCompassSubtitle(player, player.level().getGameTime(), StructureSpawner.freeWillChestPos);
+                    CompassUtils.tickCompassSubtitle(player, player.level().getGameTime(), StructureSpawner.compassTarget());
                 }
             }
         });
