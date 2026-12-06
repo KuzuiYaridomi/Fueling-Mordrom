@@ -1,0 +1,383 @@
+FUELING MORDRÖM Lore Archive ================
+
+A narrative reference for the world, its places, entities, objects, and
+endings.
+
+This document collects the story details established for Fueling
+Mordröm. It is intentionally written as lore rather than as a
+programming or modding guide. Where the original concept has not yet
+established an explanation, that gap is left open instead of being
+filled with invented canon.
+
+THE WORLD AND ITS NIGHTMARES
+
+Fueling Mordröm is a horror story about a world whose ordinary reality
+is gradually invaded by something that does not belong there. Sleep is
+not an escape from the world. It is the doorway through which the player
+is drawn into a sequence of increasingly disturbing places.
+
+The nightmare journey follows a progression:
+
+    The Dream
+        |
+        v
+    Nightmare: Whisper
+        |
+        v
+    Nightmare: Solution
+        |
+        v
+    Nightmare: Mordröm
+
+The early stages are not simply different locations. They mark the
+player’s growing exposure to the presence behind the events. The Dream
+is the gentler beginning; the nightmares become progressively more
+hostile and personal.
+
+THE DREAM
+
+The Dream is the first strange place reached through sleep. It is the
+closest of the otherworldly biomes to something familiar and peaceful.
+Its grass and natural colours suggest an ordinary landscape, but its
+place in the sequence makes it clear that this is not quite an ordinary
+waking world.
+
+The Dream is a contrast to what follows. Its relative calm makes the
+later nightmares feel more unnatural.
+
+NIGHTMARE: WHISPER
+
+Nightmare: Whisper is the first true nightmare in the sequence. It is a
+bleak, muted place, stripped of the warmth associated with the Dream.
+
+Its name suggests that the player is beginning to notice something: a
+presence, a warning, or a message that has not yet revealed itself. The
+exact source and meaning of the whisper have not been established, and
+remain part of the mystery.
+
+NIGHTMARE: SOLUTION
+
+Nightmare: Solution is the stage in which the player encounters a
+warning in the form of a book placed on a lectern.
+
+The book bears the title “Warning”, with its author listed as “Unknown”.
+Its message is:
+
+    "You are not alone here..."
+
+The sentence is short, but it changes the meaning of the player’s
+situation. Whatever is happening is not merely a sequence of strange
+dreams. Something else is present with the player.
+
+The lectern is found a short distance from where the player arrives in
+this nightmare. Opening the book begins a brief countdown. When the
+countdown ends, the jumpscare sequence occurs and the player is returned
+to their ordinary spawn point.
+
+The book is therefore more than decoration: it is the event that brings
+the Nightmare: Solution encounter to its conclusion. The reason the
+warning exists, who wrote it, and what exactly is sharing the nightmare
+with the player are deliberately unresolved.
+
+NIGHTMARE: MORDRÖM
+
+Nightmare: Mordröm is the final and most dangerous stage of the
+sleep-driven nightmare progression.
+
+It is associated with Mordröm himself. Unlike the earlier stages, this
+nightmare is not simply an unsettling place to explore. It is a
+confrontation with the entity at the centre of the horror.
+
+The player is given only a limited period in this nightmare before being
+returned. The encounter is designed around the feeling that the player
+has reached the source of the threat, rather than another cryptic
+warning.
+
+MORDRÖM
+
+Mordröm is the central hostile presence in Fueling Mordröm.
+
+His arrival marks a major turning point in the world’s story. He is
+associated with the third day, appearing as the world approaches
+nightfall. His presence turns the passage of time into a threat: the
+player cannot treat the coming days as an ordinary survival challenge.
+
+Mordröm is presented as overwhelmingly dangerous. When he closes in, the
+message is blunt:
+
+    "He is here. RUN!"
+
+The warning counts down before the encounter escalates. A final, brief
+message follows:
+
+    "..."
+
+When Mordröm reaches the player, another message appears:
+
+    "Only death."
+
+The encounter is intended to feel final. The entity is not just another
+monster wandering through the world; he represents the consequence of
+reaching the end of the world’s escalating sequence of events.
+
+There is also a cryptic Morse-code message associated with defeating
+him:
+
+    .. --- / -. .-.. .. --. .... - / .. ... / . - . .-. -. .- .-..
+
+Its intended wording or interpretation has not been confirmed in the
+established lore. It should remain an unexplained clue until its meaning
+is deliberately decided.
+
+THE OTHER ENTITIES
+
+ONE EYE
+
+One Eye is one of the first strange entities to intrude into the
+player’s world. Its appearance is part of the early escalation, before
+the arrival of the more threatening figures.
+
+Its name is its defining known feature. It is associated with the first
+stage of the world’s unsettling activity and can appear near the player.
+
+Its deeper origin, intentions, and relationship to Mordröm have not yet
+been established in the lore.
+
+TWO EYES
+
+Two Eyes follows One Eye as the next escalation. Its name suggests a
+more complete or more aware presence, but no definitive explanation of
+that symbolism has been established.
+
+Two Eyes appears near the player and is a temporary but unsettling
+presence. Its place after One Eye gives the impression that the strange
+activity is developing rather than occurring at random.
+
+Its origin and exact connection to Mordröm remain unknown.
+
+FAKE MR. KUZU
+
+Fake Mr. Kuzu is a false version of the player or a player-like
+presence. The established concept is that this figure can appear as part
+of the horror progression.
+
+The name suggests imitation: something that resembles someone familiar,
+but is not the real person. The full story behind the fake, including
+whether it is a copy, an illusion, or something else, has not been
+established.
+
+SCRIBBLE
+
+Scribble is another named entity connected to the events surrounding the
+end of the Mordröm encounter.
+
+The established notes identify Scribble as something that can appear
+after the Mordröm-related sequence. Its appearance and purpose are not
+yet described in enough detail to define its personality, origin, or
+exact role in the story.
+
+For now, Scribble should remain an unexplained presence. Its name is
+part of the established project lore, but its full meaning is still
+open.
+
+IMPORTANT OBJECTS AND CLUES
+
+THE WARNING BOOK
+
+The Warning Book is found on a lectern in Nightmare: Solution.
+
+Its known details are:
+
+    Title:  Warning
+    Author: Unknown
+    Message: "You are not alone here..."
+
+The book is the key event in the Nightmare: Solution encounter. Opening
+it starts the short countdown that leads to the jumpscare and the
+player’s return to their spawn point.
+
+The unknown author is significant. The book offers a warning, but it
+does not explain who placed it there or what the player is not alone
+with.
+
+THE FREE WILL PAPER
+
+Free Will is a special paper item connected to the possibility of
+escaping the nightmare’s intended ending.
+
+It is not an ordinary piece of paper. It is meant to be protected from
+being casually lost: it cannot be thrown away and is intended to survive
+the player’s death.
+
+The paper is found in a chest hidden inside a special birch structure.
+The structure is intended to appear at a random location in a Flower
+Forest. The chest contains one Free Will paper for each player in the
+world.
+
+Finding and obtaining Free Will grants the advancement:
+
+    Freedom to Exist
+
+The advancement’s description is:
+
+    "your only chance to survive"
+
+The name of the item is important to the story. Free Will represents the
+possibility that the player’s fate is not completely decided for them.
+It is the key to the intended good ending: a chance to resist the
+outcome that the world appears to be pushing the player toward.
+
+THE BIRCH HOUSE / SECRET STRUCTURE
+
+A hidden birch structure is associated with the Free Will paper.
+
+It is placed somewhere within a Flower Forest, away from the obvious
+path of the nightmare progression. Its purpose is to conceal the
+player’s chance of escape.
+
+The structure is not simply a landmark. It contains the object that can
+change the ending. Finding it means discovering that the world has a way
+out, even if that way out is difficult to locate.
+
+THE STRUCTURE COMPASS
+
+A special compass is associated with finding the hidden chest and its
+contents.
+
+Its intended purpose is to guide the player toward the important
+structure or chest rather than behaving like an ordinary compass. The
+exact presentation of its clues and the final wording of its guidance
+have not been established as narrative canon.
+
+THE DAYS OF THE STORY
+
+The story unfolds over a sequence of days. Each day brings the world
+closer to the central confrontation.
+
+DAY ONE
+
+The first signs of the strange activity begin. One Eye is part of this
+early escalation.
+
+The world may still appear survivable, but the player is no longer
+entirely alone.
+
+DAY TWO
+
+The activity grows more intense. Two Eyes appears, following the earlier
+presence of One Eye.
+
+The sequence suggests that the entities are signs of a larger event
+approaching.
+
+DAY THREE
+
+Day Three is the turning point.
+
+As the world approaches sunset, Mordröm arrives. His appearance changes
+the meaning of the player’s struggle: the danger is no longer only a
+collection of strange encounters. The central entity has entered the
+world.
+
+The day is tied to the Mordröm confrontation. The intended story
+progression does not simply move on as though nothing happened; the
+player’s encounter with Mordröm must be resolved.
+
+THE FOURTH DAY
+
+The fourth day represents the point at which the player’s fate is
+decided.
+
+If the player reaches this stage without resolving the threat in the
+intended way, the world delivers the bad ending. The player is cast into
+the abyss, accompanied by the final message:
+
+    "You can never escape the abyss. Now sleep forever"
+
+The abyss is the story’s expression of an inescapable fate: the player
+has run out of chances.
+
+THE TWO ENDINGS
+
+THE GOOD ENDING — FREEDOM TO EXIST
+
+The good ending is tied to Free Will.
+
+Somewhere in a Flower Forest, the hidden birch structure contains the
+paper that offers the player another possibility. Finding it and
+claiming it grants the “Freedom to Exist” advancement.
+
+Free Will represents the player’s only established chance to survive the
+fate laid out by the nightmare sequence. It is the symbol of choice in a
+world that otherwise seems to control the player’s path.
+
+The exact final scene and the full events after obtaining the paper have
+not been completely established in the available lore. The confirmed
+core is that Free Will is the route to the good ending.
+
+THE BAD ENDING — THE ABYSS
+
+The bad ending is the consequence of failing to escape the fate set in
+motion by the events of the first three days.
+
+On the fourth day, the player is taken into the abyss and receives the
+message:
+
+    "You can never escape the abyss. Now sleep forever"
+
+This ending presents the nightmare as a closed loop or an inescapable
+sentence. The player has reached the point where the world no longer
+offers another ordinary chance.
+
+THE RESET
+
+There is also a reset concept connected to being killed by Mordröm.
+Rather than allowing that death to count as an ordinary end to the
+story, the day progression is intended to reset so that the sequence can
+begin again.
+
+This reinforces the feeling that the player is trapped in a repeating
+cycle. The exact narrative explanation for why the cycle restarts has
+not been established.
+
+THEMES AND ATMOSPHERE
+
+The established story is built around several recurring ideas:
+
+-   Sleep as a doorway: sleeping brings the player into places that are
+    not ordinary dreams.
+-   Escalation: One Eye, Two Eyes, and finally Mordröm mark a growing
+    disturbance.
+-   Warnings without answers: the Whisper and the Warning Book reveal
+    that something is wrong without explaining everything.
+-   Imitation and distrust: Fake Mr. Kuzu raises the possibility that
+    familiar appearances cannot be trusted.
+-   A hidden choice: Free Will suggests that the player’s fate can be
+    challenged.
+-   A cycle of fear: the day progression and reset concept make the
+    events feel repeatable, as though the world is trying to make the
+    player live through them again.
+-   The abyss: the bad ending represents the loss of escape and the
+    finality of the world’s threat.
+
+OPEN QUESTIONS — LORE NOT YET ESTABLISHED
+
+The following details have names or concepts in the project, but their
+complete story explanations have not been confirmed:
+
+-   What exactly is Mordröm, and where did he come from?
+-   What are One Eye and Two Eyes, and are they created by Mordröm or
+    merely connected to him?
+-   What does the Whisper actually say, and who or what produces it?
+-   Who wrote the Warning Book, and what is the player not alone with?
+-   What is Fake Mr. Kuzu, and whose appearance does it imitate?
+-   What is Scribble, and why does it appear after the Mordröm sequence?
+-   What does the Morse-code message associated with Mordröm’s defeat
+    mean?
+-   What is the full final scene of the good ending?
+-   What is the deeper nature of the abyss and the repeating cycle?
+
+These are intentionally left unanswered. They are useful mysteries, not
+missing facts to be silently replaced with guesses.
+
+END OF LORE ARCHIVE
