@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fuelingmordrom.effects.EffectsManager;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.entity.Entity;
@@ -28,7 +29,7 @@ public class GameRendererMixin {
         }
     }
 @Inject(method = "renderLevel", at = @At("HEAD"))
-    private void lockCameraForCutscene(float tickDelta, long limitTime, PoseStack matrices, CallbackInfo ci) {
+    private void lockCameraForCutscene(DeltaTracker deltaTracker, CallbackInfo ci) {
         if (EffectsManager.cutsceneTicks > 0 && EffectsManager.cutsceneTarget != null) {
             Minecraft client = Minecraft.getInstance();
             Entity camera = client.getCameraEntity();

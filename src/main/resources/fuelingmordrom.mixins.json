@@ -10,10 +10,8 @@
   "client": [
     "CameraMixin",
     "GameRendererMixin",
-    "InGameHudMixin",
     "MinecraftClientMixin",
-    "CameraInvoker",
-    "GameOverMixin"
+    "CameraInvoker"
   ],
   "injectors": {
     "defaultRequire": 1

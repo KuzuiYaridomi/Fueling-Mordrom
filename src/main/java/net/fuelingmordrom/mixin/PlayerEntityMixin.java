@@ -19,9 +19,8 @@ public abstract class PlayerEntityMixin {
     }
 
     @Inject(method = "defineSynchedData", at = @At("HEAD"))
-    private void fuelingmordrom$initTrackedData(CallbackInfo ci) {
-        ((Player) (Object) this).getEntityData()
-            .define(ModTrackedData.SHOULD_SPAWN_FAKE_PLAYER, false);
+    private void fuelingmordrom$initTrackedData(SynchedEntityData.Builder builder, CallbackInfo ci) {
+        builder.define(ModTrackedData.SHOULD_SPAWN_FAKE_PLAYER, false);
     }
 
     // Optional utility methods

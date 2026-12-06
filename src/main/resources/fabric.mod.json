@@ -4,7 +4,9 @@
   "version": "${version}",
   "name": "Fueling Mordröm",
   "description": "When your nightmares turn real.",
-  "authors": ["Kuzui Yaridomi"],
+  "authors": [
+    "Kuzui Yaridomi"
+  ],
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
@@ -15,26 +17,15 @@
       "net.fuelingmordrom.client.FuelingMordromClient"
     ]
   },
-
   "mixins": [
     "fuelingmordrom.mixins.json"
   ],
   "accessWidener": "fuelingmordrom.accesswidener",
-  
   "depends": {
     "fabricloader": ">=0.20.1",
     "java": ">=21",
     "minecraft": "~1.21.11",
     "geckolib": ">=5.4.6",
     "fabric-api": "*"
-  },
-  "custom": {
-  "fabric-data-generation": true
-},
-
-"data_pack": {
-  "enabled": true
+  }
 }
-
-}
-

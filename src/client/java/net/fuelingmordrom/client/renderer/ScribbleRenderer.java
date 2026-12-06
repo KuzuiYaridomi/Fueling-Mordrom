@@ -1,22 +1,18 @@
 package net.fuelingmordrom.client.renderer;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.fuelingmordrom.client.model.ScribbleModel;
 import net.fuelingmordrom.entity.ScribbleEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import software.bernie.geckolib.renderer.base.GeoRenderState;
 
 @Environment(EnvType.CLIENT)
-public class ScribbleRenderer extends GeoEntityRenderer<ScribbleEntity> {
+public class ScribbleRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoEntityRenderer<ScribbleEntity, R> {
     public ScribbleRenderer(EntityRendererProvider.Context context) {
         super(context, new ScribbleModel());
         this.shadowRadius = 0.0f;
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(ScribbleEntity entity) {
-        return new ResourceLocation("fuelingmordrom", "textures/entity/scribbleentity.png");
     }
 }

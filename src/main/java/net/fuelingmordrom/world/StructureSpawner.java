@@ -10,8 +10,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,6 +25,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
@@ -33,7 +37,8 @@ public class StructureSpawner {
     public static BlockPos freeWillChestPos = null;
     public static BlockPos lastStructurePos = null; // <- For compass access
 
-    private static final ResourceLocation STRUCTURE_ID = new ResourceLocation("fuelingmordrom", "freewillhouse");
+    private static final Identifier STRUCTURE_ID = Identifier.fromNamespaceAndPath("fuelingmordrom", "freewillhouse");
+    private static final Identifier FREEDOM_ADVANCEMENT = Identifier.fromNamespaceAndPath("fuelingmordrom", "freedom_to_exist");
 
     public static void trySpawnStructure(MinecraftServer server) {
         if (spawned) return;
@@ -44,7 +49,7 @@ public class StructureSpawner {
 
         StructureTemplateManager templateManager = world.getStructureManager();
         System.out.println("Available templates:");
-       for (ResourceLocation id : templateManager.listTemplates().toList()) {
+       for (Identifier id : templateManager.listTemplates().toList()) {
        System.out.println(" - " + id);
          }
          StructureTemplate template = templateManager.get(STRUCTURE_ID).orElse(null);
@@ -59,7 +64,7 @@ public class StructureSpawner {
     .setIgnoreEntities(false)
     .setMirror(Mirror.NONE)
     .setRotation(Rotation.NONE)
-    .setKeepLiquids(false);
+    .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING); // was setKeepLiquids(false)
 
     template.placeInWorld(world, structurePos, structurePos, placementData, world.getRandom(), 2);
  System.out.println("✅ Structure spawned at: " + structurePos);
@@ -87,9 +92,10 @@ placeChestAndItem(world, structurePos, null); // Place chest and item
     // 🔹 NEW — Used in mod init to create consistent Free Will item
     public static ItemStack createFreeWillStack() {
     ItemStack item = new ItemStack(ModItems.FREE_WILL); // ✅ Use your real custom item
-    CompoundTag tag = item.getOrCreateTag();
+    CompoundTag tag = new CompoundTag();
     tag.putBoolean("Unthrowable", true);
     tag.putBoolean("DeathProof", true);
+    CustomData.set(DataComponents.CUSTOM_DATA, item, tag);
     return item;
 }
 
@@ -100,7 +106,7 @@ placeChestAndItem(world, structurePos, null); // Place chest and item
         for (int z = -radius; z <= radius; z += 16) {
             BlockPos flat = new BlockPos(x, 64, z); // arbitrary Y to query biome
             if (world.getBiome(flat).unwrapKey().isPresent()) {
-                ResourceLocation id = world.getBiome(flat).unwrapKey().get().location();
+                Identifier id = world.getBiome(flat).unwrapKey().get().identifier();
                 if (id.getPath().equals("flower_forest")) {
                     // Force Y to 91 for spawning
                     return new BlockPos(x, 91, z);
@@ -151,12 +157,15 @@ placeChestAndItem(world, structurePos, null); // Place chest and item
     PlayerProgress progress = ProgressionManager.get(player);
     if (progress.hasFoundFreeWill) return; // Already granted
 
-    for (ItemStack stack : player.getInventory().items) {
+    for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
         if (stack != null && stack.is(ModItems.FREE_WILL)) {
-            player.getServer().getCommands().performPrefixedCommand(
-                player.createCommandSourceStack(),
-                "advancement grant @s only fuelingmordrom:freedom_to_exist"
-            );
+            // was "/advancement grant", which silently failed for players without op
+            AdvancementHolder advancement = player.level().getServer().getAdvancements().get(FREEDOM_ADVANCEMENT);
+            if (advancement != null) {
+                for (String criterion : advancement.value().criteria().keySet()) {
+                    player.getAdvancements().award(advancement, criterion);
+                }
+            }
 
             player.displayClientMessage(Component.literal("You might be ").append(
                 Component.literal("spared").withStyle(ChatFormatting.RED)).append("... hopefully."),

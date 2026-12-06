@@ -35,18 +35,18 @@ public class PlayerProgress {
 }
 
 public void fromNbt(CompoundTag nbt) {
-    progressionDay = nbt.getInt("ProgressionDay");
-    hasSeenWhisperOnce = nbt.getBoolean("HasSeenWhisper");
-    hasSeenSolutionOnce = nbt.getBoolean("HasSeenSolution");
-    hasSeenMordrom = nbt.getBoolean("HasSeenMordrom");
-    mordromKilled = nbt.getBoolean("MordromKilled");
-    hasEnteredMordrom = nbt.getBoolean("HasEnteredMordrom");
-    killedByMordrom = nbt.getBoolean("KilledByMordrom");
-    hasFoundFreeWill = nbt.getBoolean("HasFoundFreeWill");
-    isBanned = nbt.getBoolean("IsBanned");
-    banReason = nbt.getString("BanReason");
-    dreamCount = nbt.getInt("DreamCount");
-    hasSeenDreamOnce = nbt.getBoolean("hasSeenDreamOnce");
+    progressionDay = nbt.getIntOr("ProgressionDay", 0);
+    hasSeenWhisperOnce = nbt.getBooleanOr("HasSeenWhisper", false);
+    hasSeenSolutionOnce = nbt.getBooleanOr("HasSeenSolution", false);
+    hasSeenMordrom = nbt.getBooleanOr("HasSeenMordrom", false);
+    mordromKilled = nbt.getBooleanOr("MordromKilled", false);
+    hasEnteredMordrom = nbt.getBooleanOr("HasEnteredMordrom", false);
+    killedByMordrom = nbt.getBooleanOr("KilledByMordrom", false);
+    hasFoundFreeWill = nbt.getBooleanOr("HasFoundFreeWill", false);
+    isBanned = nbt.getBooleanOr("IsBanned", false);
+    banReason = nbt.getStringOr("BanReason", "");
+    dreamCount = nbt.getIntOr("DreamCount", 0);
+    hasSeenDreamOnce = nbt.getBooleanOr("hasSeenDreamOnce", false);
 }
 
  public boolean canSleep() {

@@ -1,5 +1,13 @@
 package net.fuelingmordrom.entity;
 
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
 import net.fuelingmordrom.effects.EffectsManager;
 import net.fuelingmordrom.sound.ModSounds;
 import net.minecraft.network.chat.Component;
@@ -23,17 +31,11 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import software.bernie.geckolib.core.animatable.GeoAnimatable;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
 
 import java.util.*;
 
-public class MordromEntity extends Monster implements GeoAnimatable {
-    private final AnimatableInstanceCache cache = new software.bernie.geckolib.core.animatable.instance.SingletonAnimatableInstanceCache(this);
+public class MordromEntity extends Monster implements GeoEntity {
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("threeeyes");
 
     private final ServerBossEvent bossBar = new ServerBossEvent(Component.literal("MORDROM"), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
@@ -52,8 +54,8 @@ public class MordromEntity extends Monster implements GeoAnimatable {
     }
 
 @Override
-public boolean killedEntity(ServerLevel world, LivingEntity victim) {
-    boolean result = super.killedEntity(world, victim);
+public boolean killedEntity(ServerLevel world, LivingEntity victim, DamageSource damageSource) {
+    boolean result = super.killedEntity(world, victim, damageSource);
 
     if (victim instanceof ServerPlayer serverPlayer) {
         world.getServer().execute(() -> {
@@ -73,7 +75,7 @@ public boolean killedEntity(ServerLevel world, LivingEntity victim) {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2D, true));
-        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true, p -> !(p instanceof Player player) || !player.isCreative()));
+        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true, (target, level) -> !(target instanceof Player player) || !player.isCreative()));
         this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 1.0));
         this.goalSelector.addGoal(3, new RandomLookAroundGoal(this));
     }
@@ -81,7 +83,7 @@ public boolean killedEntity(ServerLevel world, LivingEntity victim) {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) return;
+        if (level().isClientSide()) return;
 
         spawnTicks++;
 
@@ -149,7 +151,7 @@ public boolean killedEntity(ServerLevel world, LivingEntity victim) {
                 attackedPlayers.add(player.getUUID());
 
                 float damage = 14.0F;
-                player.hurt(damageSources().mobAttack(this), damage);
+                player.hurtServer(player.level(), damageSources().mobAttack(this), damage);
             }
         }
 
@@ -160,9 +162,9 @@ public boolean killedEntity(ServerLevel world, LivingEntity victim) {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        boolean result = super.hurt(source, amount);
-        if (!level().isClientSide && this.getHealth() <= 0 && source.getEntity() instanceof Player player) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean result = super.hurtServer(level, source, amount);
+        if (this.getHealth() <= 0 && source.getEntity() instanceof Player player) {
             player.displayClientMessage(Component.literal(".. --- / -. .-.. .. --. .... - / .. ... / . - .-. -. .- .-.."), false);
         }
         return result;
@@ -188,7 +190,7 @@ public boolean killedEntity(ServerLevel world, LivingEntity victim) {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0, state -> {
+        controllers.add(new AnimationController<>("controller", 0, state -> {
             state.setAnimation(IDLE_ANIM);
             return PlayState.CONTINUE;
         }));
@@ -197,11 +199,6 @@ public boolean killedEntity(ServerLevel world, LivingEntity victim) {
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
-    }
-
-    @Override
-    public double getTick(Object animatable) {
-        return tickCount;
     }
 
     public static AttributeSupplier.Builder createMobAttributes() {

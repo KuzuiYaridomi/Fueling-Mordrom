@@ -1,19 +1,22 @@
 package net.fuelingmordrom.hud;
 
-import net.fuelingmordrom.sound.ModSounds;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.resources.ResourceLocation;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fuelingmordrom.FuelingMordromMod;
+import net.fuelingmordrom.sound.ModSounds;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.resources.Identifier;
 
 import java.util.Random;
 
 @Environment(EnvType.CLIENT)
 public class JumpscareHUD {
-    private static final ResourceLocation IMAGE_1 = new ResourceLocation("fuelingmordrom", "textures/gui/jumpscaremordrom.png");
-    private static final ResourceLocation IMAGE_2 = new ResourceLocation("fuelingmordrom", "textures/gui/redvisualglitch.png");
+    private static final Identifier IMAGE_1 = FuelingMordromMod.id("textures/gui/jumpscaremordrom.png");
+    private static final Identifier IMAGE_2 = FuelingMordromMod.id("textures/gui/redvisualglitch.png");
 
     private static boolean active = false;
     private static boolean playedSound = false;
@@ -37,22 +40,22 @@ public class JumpscareHUD {
         return active;
     }
 
-    /** Render the jumpscare each frame */
-    public static void render(GuiGraphics context, float tickDelta) {
+    /** Render the jumpscare each frame (registered as a HUD element in FuelingMordromClient) */
+    public static void render(GuiGraphics context, DeltaTracker tickCounter) {
         if (!active) return;
 
-        // Check real‐world timer
+        // Check real-world timer
         if (System.currentTimeMillis() > showUntilMillis) {
             stop();
             return;
         }
 
         Minecraft client = Minecraft.getInstance();
-        int width = client.getWindow().getGuiScaledWidth();
-        int height = client.getWindow().getGuiScaledHeight();
+        int width = context.guiWidth();
+        int height = context.guiHeight();
 
         // Alternate between two images every few game ticks for glitch effect
-        ResourceLocation texture = ((client.level != null ? client.level.getGameTime() : 0) % 6 < 3)
+        Identifier texture = ((client.level != null ? client.level.getGameTime() : 0) % 6 < 3)
                 ? IMAGE_1
                 : IMAGE_2;
 
@@ -60,14 +63,12 @@ public class JumpscareHUD {
         int x = (width / 2) - 128;
         int y = (height / 2) - 128 + random.nextInt(5) - 2;
 
-        context.blit(texture, x, y, 0, 0, 256, 256, 256, 256);
+        context.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0f, 0f, 256, 256, 256, 256);
 
         // Play the jumpscare sound once
         if (!playedSound) {
-            client.getSoundManager()
-                  .play(SimpleSoundInstance.forUI(ModSounds.JUMPSCARE2, 1.0F));
+            client.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.JUMPSCARE2, 1.0F));
             playedSound = true;
         }
     }
 }
-

@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "item": "fuelingmordrom:free_will"
+      "id": "fuelingmordrom:free_will"
     },
     "title": {
       "text": "Freedom to exist"
@@ -20,9 +20,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "fuelingmordrom:free_will"
-            ]
+            "items": "fuelingmordrom:free_will"
           }
         ]
       }

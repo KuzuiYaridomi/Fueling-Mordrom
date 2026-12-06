@@ -1,11 +1,13 @@
 package net.fuelingmordrom.entity;
 
-import software.bernie.geckolib.core.animatable.GeoAnimatable;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
+
 
 import java.util.List;
 import java.util.Random;
@@ -25,7 +27,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import java.util.Optional;
 
-public class OneEyeEntity extends PathfinderMob implements GeoAnimatable {
+public class OneEyeEntity extends PathfinderMob implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int lifeTicks = 100; // 5 seconds
     private static final Random random = new Random();
@@ -48,7 +50,7 @@ public class OneEyeEntity extends PathfinderMob implements GeoAnimatable {
 public void tick() {
     super.tick();
 
-    if (!this.level().isClientSide && this.level() instanceof ServerLevel serverWorld) {
+    if (this.level() instanceof ServerLevel serverWorld) {
         List<ServerPlayer> players = serverWorld.players();
 
         for (ServerPlayer player : players) {
@@ -91,17 +93,12 @@ public void tick() {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0, state -> PlayState.STOP));
+        controllers.add(new AnimationController<>("controller", 0, state -> PlayState.STOP));
     }
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
-    }
-
-    @Override
-    public double getTick(Object animatable) {
-        return tickCount;
     }
 
     public static AttributeSupplier.Builder createMobAttributes() {

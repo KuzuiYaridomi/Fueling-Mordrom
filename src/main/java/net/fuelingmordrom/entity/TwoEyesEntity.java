@@ -1,5 +1,13 @@
 package net.fuelingmordrom.entity;
 
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
 import net.fuelingmordrom.effects.EffectsManager;
 import net.fuelingmordrom.sound.ModSounds;
 import net.minecraft.network.chat.Component;
@@ -13,12 +21,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class TwoEyesEntity extends PathfinderMob implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -35,7 +37,7 @@ public class TwoEyesEntity extends PathfinderMob implements GeoEntity {
 public void tick() {
     super.tick();
 
-    if (level().isClientSide || hasAttacked) return;
+    if (level().isClientSide() || hasAttacked) return;
 
     if (--lifeTimeTicks <= 0) {
         this.discard();
@@ -91,7 +93,7 @@ public void tick() {
             sp.playSound(ModSounds.JUMPSCARE2, 1.0F, 1.0F);
 
             serverWorld.getServer().execute(() -> {
-                sp.hurt(sp.damageSources().mobAttack(TwoEyesEntity.this), Float.MAX_VALUE);
+                sp.hurtServer(serverWorld, sp.damageSources().mobAttack(TwoEyesEntity.this), Float.MAX_VALUE);
                 sp.displayClientMessage(Component.literal("§4You were killed by Zoomer"), false);
                 sp.getInventory().clearContent();
             });
@@ -117,7 +119,7 @@ public void tick() {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0,
+        controllers.add(new AnimationController<>("controller", 0,
                 state -> state.setAndContinue(RawAnimation.begin().thenLoop("animation.model.twoeye"))));
     }
 

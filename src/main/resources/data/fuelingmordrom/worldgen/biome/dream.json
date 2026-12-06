@@ -1,22 +1,19 @@
 {
-  "category": "plains",
-  "temperature": 0.8,
-  "downfall": 0,
-  "has_precipitation": false,
+  "attributes": {
+    "minecraft:visual/sky_color": "#b71b00",
+    "minecraft:visual/fog_color": "#dfddca",
+    "minecraft:visual/water_fog_color": "#050533",
+    "minecraft:audio/ambient_sounds": {
+      "loop": "minecraft:music_disc.cat"
+    }
+  },
+  "carvers": [],
+  "downfall": 0.0,
   "effects": {
-    "sky_color": 12000000,
-    "fog_color": 14671306,
-    "water_color": 6679743,
-    "water_fog_color": 329011,
-    "grass_color": 7844713,
-    "foliage_color": 5636144,
-    "ambient_sound": "minecraft:music_disc.cat"
+    "water_color": "#65ecbf",
+    "grass_color": "#77b369",
+    "foliage_color": "#560030"
   },
-  "spawners": {
-    "creature": []
-  },
-  "spawn_costs": {},
-  "carvers": {},
   "features": [
     [
       "minecraft:flower_forest_flowers"
@@ -30,7 +27,11 @@
     [
       "minecraft:patch_pumpkin"
     ]
-  ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "creature": []
+  },
+  "temperature": 0.8
 }
-
-  

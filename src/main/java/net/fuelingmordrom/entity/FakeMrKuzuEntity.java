@@ -33,9 +33,9 @@ public class FakeMrKuzuEntity extends PathfinderMob {
     }
 
     @Override
-public boolean hurt(DamageSource source, float amount) {
-    return false; // Will play animation but not lose health
-}
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false; // Will play animation but not lose health
+    }
 
     public static AttributeSupplier.Builder createMobAttributes() {
         return PathfinderMob.createMobAttributes()

@@ -1,7 +1,6 @@
 package net.fuelingmordrom.progression;
 
 import net.fuelingmordrom.progression.PlayerProgress;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 public class ProgressionManager {
@@ -10,11 +9,11 @@ public class ProgressionManager {
     // ✅ STATIC METHODS to access player progress
 
     public static PlayerProgress get(ServerPlayer player) {
-        return ProgressionState.get((ServerLevel) player.level()).get(player.getUUID());
+        return ProgressionState.get(player.level().getServer()).get(player.getUUID());
     }
 
     public static void set(ServerPlayer player, PlayerProgress progress) {
-        ProgressionState.get((ServerLevel) player.level()).set(player.getUUID(), progress);
+        ProgressionState.get(player.level().getServer()).set(player.getUUID(), progress);
     }
 
     public static int getProgressionDay(ServerPlayer player) {

@@ -40,6 +40,17 @@ loom {
             sourceSet sourceSets.client
         }
     }
+
+    runs {
+        // Headless smoke test: boots a server, loads the mod's datapack/dimensions/registries, then exits.
+        // Run with: gradlew runGametest
+        gametest {
+            inherit server
+            name "Game Test"
+            vmArg "-Dfabric-api.gametest"
+            runDir "build/gametest"
+        }
+    }
 }
 
 processResources {
