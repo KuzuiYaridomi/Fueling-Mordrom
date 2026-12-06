@@ -22,10 +22,10 @@
   "accessWidener": "fuelingmordrom.accesswidener",
   
   "depends": {
-    "fabricloader": ">=0.16.14",
-    "java": ">=17",
-    "minecraft": ">=1.20.1",
-    "geckolib": ">=4.7.1.2",
+    "fabricloader": ">=0.20.1",
+    "java": ">=21",
+    "minecraft": "~1.21.11",
+    "geckolib": ">=5.4.6",
     "fabric-api": "*"
   },
   "custom": {
